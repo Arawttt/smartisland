@@ -934,7 +934,7 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     IslandMode.Battery, IslandMode.IncomingCall -> height.coerceIn(72.dp, 125.dp)
     IslandMode.Notification -> height.coerceIn(95.dp, 240.dp)
     IslandMode.Music -> height.coerceIn(115.dp, 180.dp)
-    IslandMode.LiveActivity -> height.coerceIn(140.dp, 205.dp)
+    IslandMode.LiveActivity -> height.coerceIn(140.dp, 245.dp)
     IslandMode.Navigation -> height.coerceIn(NAVIGATION_EXPANDED_HEIGHT, NAVIGATION_EXPANDED_HEIGHT + 20.dp)
     IslandMode.DownloadUpload -> height.coerceIn(120.dp, 195.dp)
     IslandMode.Hotspot -> height.coerceIn(120.dp, 195.dp)
@@ -952,7 +952,7 @@ internal fun cardAccentColor(notification: IslandNotification, settings: SmartIs
     when (notification.mode) {
         IslandMode.Battery -> Color(settings.batteryColor)
         IslandMode.IncomingCall -> Color(settings.callColor)
-        IslandMode.LiveActivity -> Color(settings.liveActivityColor)
+        IslandMode.LiveActivity -> notification.football?.let { Color(it.homeColor) } ?: Color(settings.liveActivityColor)
         IslandMode.Navigation -> Color(settings.navigationColor)
         IslandMode.DownloadUpload -> Color(settings.transferColor)
         IslandMode.Hotspot -> Color(settings.hotspotColor)
@@ -1114,13 +1114,23 @@ internal fun ExpandedCardPage(
                     bottomPadding = bottomPadding,
                     settings = settings
                 )
-                IslandMode.LiveActivity -> LiveActivityExpanded(
-                    notification = notification,
-                    bottomPadding = bottomPadding,
-                    onOpenNotification = { onOpenNotification(notification) },
-                    onCollapse = onCollapse,
-                    settings = settings
-                )
+                IslandMode.LiveActivity -> if (notification.football != null) {
+                    FootballExpanded(
+                        notification = notification,
+                        bottomPadding = bottomPadding,
+                        onOpenNotification = { onOpenNotification(notification) },
+                        onCollapse = onCollapse,
+                        settings = settings
+                    )
+                } else {
+                    LiveActivityExpanded(
+                        notification = notification,
+                        bottomPadding = bottomPadding,
+                        onOpenNotification = { onOpenNotification(notification) },
+                        onCollapse = onCollapse,
+                        settings = settings
+                    )
+                }
                 IslandMode.Navigation -> NavigationExpanded(
                     notification = notification,
                     bottomPadding = bottomPadding,

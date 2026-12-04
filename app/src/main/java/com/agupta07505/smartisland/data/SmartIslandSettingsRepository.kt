@@ -77,6 +77,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val HideFromNotificationShade = booleanPreferencesKey("hide_from_notification_shade")
         val LiveActivitiesEnabled = booleanPreferencesKey("live_activities_enabled")
         val NavigationEnabled = booleanPreferencesKey("navigation_enabled")
+        val FootballScoresEnabled = booleanPreferencesKey("football_scores_enabled")
+        val FootballGoalSound = booleanPreferencesKey("football_goal_sound")
         val DisabledNotificationPackages = stringSetPreferencesKey("disabled_notification_packages")
         val DisabledSoundPackages = stringSetPreferencesKey("disabled_sound_packages")
         val DisabledEvents = stringSetPreferencesKey("disabled_events")
@@ -360,6 +362,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?: defaults.liveActivitiesEnabled,
                 navigationEnabled = prefs[Keys.NavigationEnabled]
                     ?: defaults.navigationEnabled,
+                footballScoresEnabled = prefs[Keys.FootballScoresEnabled]
+                    ?: defaults.footballScoresEnabled,
+                footballGoalSound = prefs[Keys.FootballGoalSound]
+                    ?: defaults.footballGoalSound,
                 disabledNotificationPackages = prefs[Keys.DisabledNotificationPackages]
                     ?.asSequence()
                     ?.filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
@@ -1019,6 +1025,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun setNotificationsEnabled(value: Boolean) = editSafely { it[Keys.NotificationsEnabled] = value }
 
+    suspend fun setFootballScoresEnabled(value: Boolean) = editSafely { it[Keys.FootballScoresEnabled] = value }
+
+    suspend fun setFootballGoalSound(value: Boolean) = editSafely { it[Keys.FootballGoalSound] = value }
+
     suspend fun resetTimings() = editSafely {
         val d = SmartIslandSettings.Default
         it[Keys.IdleTimeoutMs] = d.idleTimeoutMs
@@ -1449,6 +1459,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.HideFromNotificationShade] = settings.hideFromNotificationShade
         prefs[Keys.LiveActivitiesEnabled] = settings.liveActivitiesEnabled
         prefs[Keys.NavigationEnabled] = settings.navigationEnabled
+        prefs[Keys.FootballScoresEnabled] = settings.footballScoresEnabled
+        prefs[Keys.FootballGoalSound] = settings.footballGoalSound
         prefs[Keys.DisabledNotificationPackages] = settings.disabledNotificationPackages
             .asSequence()
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
