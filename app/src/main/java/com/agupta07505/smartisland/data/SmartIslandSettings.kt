@@ -60,6 +60,13 @@ data class SmartIslandSettings(
     val hideFromNotificationShade: Boolean = true,
     val liveActivitiesEnabled: Boolean = true,
     val navigationEnabled: Boolean = true,
+    /**
+     * Follow the four clubs of this build: a live scoreboard card on the island while one of them is playing, and a
+     * celebration when they score. Keyless ESPN scores; nothing is polled while none of them is playing.
+     */
+    val footballScoresEnabled: Boolean = true,
+    /** Buzz (and a short tone) when one of the followed clubs scores. */
+    val footballGoalSound: Boolean = true,
     val disabledNotificationPackages: Set<String> = emptySet(),
     val disabledSoundPackages: Set<String> = emptySet(),
     val disabledEvents: Set<String> = emptySet(),
@@ -464,6 +471,8 @@ data class SmartIslandSettings(
         settingsObj.put("hideFromNotificationShade", hideFromNotificationShade)
         settingsObj.put("liveActivitiesEnabled", liveActivitiesEnabled)
         settingsObj.put("navigationEnabled", navigationEnabled)
+        settingsObj.put("footballScoresEnabled", footballScoresEnabled)
+        settingsObj.put("footballGoalSound", footballGoalSound)
 
         val disabledNotifArray = JSONArray()
         disabledNotificationPackages.forEach { disabledNotifArray.put(it) }
@@ -911,6 +920,8 @@ data class SmartIslandSettings(
                 hideFromNotificationShade = obj.optBoolean("hideFromNotificationShade", defaults.hideFromNotificationShade),
                 liveActivitiesEnabled = obj.optBoolean("liveActivitiesEnabled", defaults.liveActivitiesEnabled),
                 navigationEnabled = obj.optBoolean("navigationEnabled", defaults.navigationEnabled),
+                footballScoresEnabled = obj.optBoolean("footballScoresEnabled", defaults.footballScoresEnabled),
+                footballGoalSound = obj.optBoolean("footballGoalSound", defaults.footballGoalSound),
                 disabledNotificationPackages = safeStringSet("disabledNotificationPackages", defaults.disabledNotificationPackages),
                 disabledSoundPackages = safeStringSet("disabledSoundPackages", defaults.disabledSoundPackages),
                 disabledEvents = safeStringSet("disabledEvents", defaults.disabledEvents),

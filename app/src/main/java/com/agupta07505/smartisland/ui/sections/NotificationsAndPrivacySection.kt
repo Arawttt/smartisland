@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Search
@@ -314,6 +315,22 @@ fun NotificationsAndPrivacySection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                ToggleRowItem(
+                    searchKey = "np.football_scores_enabled",
+                    title = "نتیجه زنده فوتبال",
+                    subtitle = "امتیاز رئال، بارسا، چلسی و سیتی روی جزیره، همراه با جشن گل",
+                    icon = Icons.Rounded.SportsSoccer,
+                    checked = settings.footballScoresEnabled,
+                    onCheckedChange = { scope.launch { repository.setFootballScoresEnabled(it) } }
+                )
+                ToggleRowItem(
+                    searchKey = "np.football_goal_sound",
+                    title = "صدای گل",
+                    subtitle = "لرزش و بوق کوتاه وقتی گلی زده شود",
+                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                    checked = settings.footballGoalSound,
+                    onCheckedChange = { scope.launch { repository.setFootballGoalSound(it) } }
+                )
             }
         }
 

@@ -74,7 +74,12 @@ data class IslandNotification(
      * Timer cards from a Google / AOSP / third-party clock: [timeMillis] and [recordingFrozenMs] are exact and shown
      * like the shade; false for OEM clocks, which keep their rounding.
      */
-    val exactClock: Boolean = false
+    val exactClock: Boolean = false,
+    /**
+     * Live football scoreboard this card carries (see `util/FootballScoresMonitor`); null on every other card, which
+     * is how the island tells the football card apart and draws the scoreboard instead of a generic one.
+     */
+    val football: FootballScore? = null
 ) {
     /**
      * Not silent (importance DEFAULT or higher); live and system cards count as loud. Loud cards keep auto-expanding

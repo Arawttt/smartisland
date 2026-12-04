@@ -120,6 +120,8 @@ class SmartIslandOverlayService : AccessibilityService() {
     private var connectivityMonitor: com.agupta07505.smartisland.util.ConnectivityEventMonitor? = null
     private var wiredDeviceMonitor: com.agupta07505.smartisland.util.WiredDeviceEventMonitor? = null
     private var transferSpeedMonitor: com.agupta07505.smartisland.util.TransferSpeedMonitor? = null
+    /** Keeps a live football scoreboard on the island for the clubs this build follows (keyless ESPN scores). */
+    private var footballScoresMonitor: com.agupta07505.smartisland.util.FootballScoresMonitor? = null
     private var faceUnlockWatcher: com.agupta07505.smartisland.util.FaceUnlockWatcher? = null
 
     private val serviceScope = kotlinx.coroutines.CoroutineScope(
@@ -838,6 +840,15 @@ class SmartIslandOverlayService : AccessibilityService() {
             }
         ).also { it.start() }
 
+        // Live football scoreboard for the followed clubs: polled only while one of them is actually playing.
+        footballScoresMonitor = com.agupta07505.smartisland.util.FootballScoresMonitor(
+            context = this,
+            scope = serviceScope,
+            repository = notificationRepository,
+            enabled = { viewModel.displaySettings.value.footballScoresEnabled },
+            soundEnabled = { viewModel.displaySettings.value.footballGoalSound }
+        ).also { it.start() }
+
         faceUnlockWatcher = com.agupta07505.smartisland.util.FaceUnlockWatcher(
             serviceScope,
             onUnlock = { type, _ ->
@@ -1141,6 +1152,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         wiredDeviceMonitor = null
         transferSpeedMonitor?.stop()
         transferSpeedMonitor = null
+        footballScoresMonitor?.stop()
+        footballScoresMonitor = null
         faceUnlockWatcher?.stop()
         faceUnlockWatcher = null
 

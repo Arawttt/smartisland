@@ -162,7 +162,11 @@ fun IslandCollapsedContent(
                     BatteryCollapsedGlyph(notification = notification, settings = settings)
                 }
                 IslandMode.LiveActivity -> {
-                    LiveActivityCollapsedGlyph(notification = notification, settings = settings)
+                    if (notification.football != null) {
+                        FootballCollapsedGlyph(notification = notification)
+                    } else {
+                        LiveActivityCollapsedGlyph(notification = notification, settings = settings)
+                    }
                 }
                 IslandMode.Navigation -> {
                     NavigationCollapsedGlyph(notification = notification, settings = settings)
@@ -278,7 +282,11 @@ fun IslandCollapsedContent(
                     )
                 }
                 IslandMode.LiveActivity -> {
-                    LiveActivityCollapsedRight(notification = notification, settings = settings)
+                    if (notification.football != null) {
+                        FootballCollapsedRight(notification = notification)
+                    } else {
+                        LiveActivityCollapsedRight(notification = notification, settings = settings)
+                    }
                 }
                 IslandMode.Navigation -> {
                     NavigationCollapsedRight(notification = notification, settings = settings)
