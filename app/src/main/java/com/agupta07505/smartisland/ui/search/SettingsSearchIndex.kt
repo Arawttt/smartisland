@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -190,6 +191,25 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     npToggle(
         "notifications_enabled", R.string.toggle_notifications_enabled_title, R.string.toggle_notifications_enabled_desc,
         listOf("notifications", "master", "universal", "all notifications", "turn off", "mute")
+    )
+
+    // DiazLand: the football page. It is its own detail screen, so it gets its own search rows; both keys are the
+    // rows the football screen shows, which is where a tap on the result lands.
+    val football = detail(FeatureDetailSection.FootballLive)
+    add(
+        "football.scores", "نتیجه زنده فوتبال", football, "فوتبال زنده", Icons.Rounded.SportsSoccer,
+        "امتیاز زندهٔ رئال مادرید، بارسلونا، چلسی و منچستر سیتی، مستقیم از ESPN",
+        listOf(
+            "football", "soccer", "live score", "score", "espn", "goal", "real madrid", "barcelona",
+            "chelsea", "man city", "فوتبال", "نتیجه زنده", "گل", "رئال", "بارسا", "چلسی", "سیتی"
+        ),
+        "np.football_scores_enabled"
+    )
+    add(
+        "football.sample", "کارت نمونهٔ فوتبال", football, "فوتبال زنده", Icons.Rounded.SportsSoccer,
+        "یک بازی نمونه روی جزیره، با جشن گل، برای دیدن بدون انتظار برای بازی زنده",
+        listOf("sample", "preview", "show me", "نمونه", "دمو", "جشن گل", "لرزش", "بوق"),
+        "np.football_goal_sound"
     )
     add(
         "np.lock_screen_preset", str(R.string.lock_screen_preset_title), np, notifScreen,
