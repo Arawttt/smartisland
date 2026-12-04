@@ -52,6 +52,8 @@ class FootballScoresMonitor(
     private val soundEnabled: () -> Boolean = { true }
 ) {
     private var job: Job? = null
+    /** The hand-posted sample card, so the demo is not trampled by a poll landing mid-show. */
+    private var demoJob: Job? = null
     private var postedEventId: String? = null
     private var postedCardKey: String? = null
     private var lastHomeScore = -1
@@ -76,6 +78,11 @@ class FootballScoresMonitor(
 
     private suspend fun loop() {
         while (true) {
+            // Leave a hand-posted sample card alone while it is on screen.
+            if (demoJob?.isActive == true) {
+                delay(2_000L)
+                continue
+            }
             val sleepMs = try {
                 if (!enabled()) {
                     clearCard()
@@ -146,6 +153,24 @@ class FootballScoresMonitor(
             repository.postNotification(card, autoExpand = true)
         }
         postedCardKey = key
+    }
+
+    /**
+     * Puts a sample match on the island so the football card can be seen without waiting for a real kick-off: it goes
+     * up at 1-1, a few seconds later the goal goes in and the real celebration path runs (banner, pulse, buzz), then
+     * the card clears itself. Runs the same [publish] path a live match does, so the demo shows the real behaviour.
+     */
+    fun postDemo() {
+        if (demoJob?.isActive == true) return
+        demoJob = scope.launch {
+            runSuspendCatchingLogged(TAG, "Football demo failed") {
+                publish(DEMO_MATCH.copy(homeScore = 1, awayScore = 1))
+                delay(DEMO_GOAL_MS)
+                publish(DEMO_MATCH)
+                delay(DEMO_HOLD_MS)
+                if (postedEventId == DEMO_MATCH.eventId) clearCard()
+            }
+        }
     }
 
     private suspend fun buildCard(match: Match, key: String, celebrating: Boolean): IslandNotification {
@@ -411,6 +436,30 @@ class FootballScoresMonitor(
 
         private val GOAL_PATTERN = longArrayOf(0L, 140L, 90L, 140L, 90L, 260L)
 
+        /** How long the sample card sits at 1-1 before the demo goal, and how long the celebration stays up. */
+        private const val DEMO_GOAL_MS = 5_000L
+        private const val DEMO_HOLD_MS = 22_000L
+
+        /** The scoreboard the settings page shows as a sample: the same colours, crests and layout a live match gets. */
+        private val DEMO_MATCH = Match(
+            eventId = "sample-diazland",
+            leagueName = "لالیگا",
+            homeName = "رئال مادرید",
+            awayName = "بارسلونا",
+            homeAbbr = "RMA",
+            awayAbbr = "BAR",
+            homeScore = 2,
+            awayScore = 1,
+            homeColor = 0xFFFEBE10,
+            awayColor = 0xFFA50044,
+            homeLogo = "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+            awayLogo = "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+            minute = 67,
+            minuteText = "67",
+            statusText = "در جریان",
+            live = true
+        )
+
         /** La Liga and the Premier League cover the followed clubs. */
         private val LEAGUES = listOf("esp.1", "eng.1")
 
@@ -422,5 +471,25 @@ class FootballScoresMonitor(
             "363" to "چلسی",
             "382" to "منچستر سیتی"
         )
+    }
+}
+
+/**
+ * Bridge between the settings page and the running overlay: the service installs its handler while it is alive, so the
+ * football page can hand-post the sample card without going through the notification pipeline.
+ */
+object FootballDemoTrigger {
+    @Volatile
+    private var handler: (() -> Unit)? = null
+
+    fun install(handler: (() -> Unit)?) {
+        this.handler = handler
+    }
+
+    /** Returns false when the island service is not running, so the caller can tell the user to switch it on. */
+    fun fire(): Boolean {
+        val current = handler ?: return false
+        current()
+        return true
     }
 }

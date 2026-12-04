@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.Apps
 import com.agupta07505.smartisland.ui.sections.UpdatesAndDownloadsSection
 import com.agupta07505.smartisland.ui.sections.SupportSection
 import com.agupta07505.smartisland.ui.sections.DeveloperOptionsSection
+import com.agupta07505.smartisland.ui.sections.FootballLiveSection
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Code
@@ -75,6 +76,7 @@ import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
@@ -205,7 +207,8 @@ internal enum class FeatureDetailSection {
     FaceIdSettings,
     WeatherSettings,
     NetSpeedSettings,
-    CalendarSettings
+    CalendarSettings,
+    FootballLive
 }
 
 private val IDLE_SETTINGS_PAGES = setOf(
@@ -1010,6 +1013,16 @@ private fun SettingsOverviewSection(
                 )
 
                 FeatureStudioNavigationCard(
+                    title = "فوتبال زنده",
+                    subtitle = "Live scores for Real Madrid, Barcelona, Chelsea and Man City",
+                    icon = Icons.Rounded.SportsSoccer,
+                    iconColor = BadgeTeal,
+                    statusText = if (settings.footballScoresEnabled) "روشن" else "خاموش",
+                    statusColor = if (settings.footballScoresEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { onNavigateTo(FeatureDetailSection.FootballLive) }
+                )
+
+                FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_notification_history_title),
                     subtitle = "Browse notifications the island has shown",
                     icon = Icons.Rounded.History,
@@ -1303,6 +1316,7 @@ private fun DetailScreenHost(
                 FeatureDetailSection.WeatherSettings -> stringResource(R.string.weather_cfg_title)
                 FeatureDetailSection.NetSpeedSettings -> stringResource(R.string.net_cfg_title)
                 FeatureDetailSection.CalendarSettings -> stringResource(R.string.cal_cfg_title)
+                FeatureDetailSection.FootballLive -> "فوتبال زنده"
             }
             Text(
                 text = title,
@@ -1315,6 +1329,9 @@ private fun DetailScreenHost(
         when (section) {
             FeatureDetailSection.NotificationRules -> {
                 NotificationsAndPrivacySection(settings = settings, repository = repository)
+            }
+            FeatureDetailSection.FootballLive -> {
+                FootballLiveSection(settings = settings, repository = repository)
             }
             FeatureDetailSection.AppShortcuts -> {
                 AppShortcutsSection(settings = settings, repository = repository)

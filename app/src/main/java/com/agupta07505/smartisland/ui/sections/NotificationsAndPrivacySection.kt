@@ -1859,7 +1859,7 @@ fun NotificationsAndPrivacySection(
 }
 
 @Composable
-private fun ToggleRowItem(
+internal fun ToggleRowItem(
     searchKey: String? = null,
     title: String,
     subtitle: String,

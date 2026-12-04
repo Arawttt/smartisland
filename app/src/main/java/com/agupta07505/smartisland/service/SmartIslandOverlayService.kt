@@ -848,6 +848,10 @@ class SmartIslandOverlayService : AccessibilityService() {
             enabled = { viewModel.displaySettings.value.footballScoresEnabled },
             soundEnabled = { viewModel.displaySettings.value.footballGoalSound }
         ).also { it.start() }
+        // Lets the football settings page hand-post the sample card while this service is alive.
+        com.agupta07505.smartisland.util.FootballDemoTrigger.install {
+            footballScoresMonitor?.postDemo()
+        }
 
         faceUnlockWatcher = com.agupta07505.smartisland.util.FaceUnlockWatcher(
             serviceScope,
@@ -1154,6 +1158,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         transferSpeedMonitor = null
         footballScoresMonitor?.stop()
         footballScoresMonitor = null
+        com.agupta07505.smartisland.util.FootballDemoTrigger.install(null)
         faceUnlockWatcher?.stop()
         faceUnlockWatcher = null
 
