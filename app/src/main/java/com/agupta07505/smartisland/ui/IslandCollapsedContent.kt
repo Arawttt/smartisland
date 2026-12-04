@@ -162,7 +162,7 @@ fun IslandCollapsedContent(
                     BatteryCollapsedGlyph(notification = notification, settings = settings)
                 }
                 IslandMode.LiveActivity -> {
-                    if (notification.football != null) {
+                    if (notification?.football != null) {
                         FootballCollapsedGlyph(notification = notification)
                     } else {
                         LiveActivityCollapsedGlyph(notification = notification, settings = settings)
@@ -282,7 +282,7 @@ fun IslandCollapsedContent(
                     )
                 }
                 IslandMode.LiveActivity -> {
-                    if (notification.football != null) {
+                    if (notification?.football != null) {
                         FootballCollapsedRight(notification = notification)
                     } else {
                         LiveActivityCollapsedRight(notification = notification, settings = settings)
