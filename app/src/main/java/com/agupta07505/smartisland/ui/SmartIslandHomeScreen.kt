@@ -61,6 +61,7 @@ import com.agupta07505.smartisland.ui.sections.UpdatesAndDownloadsSection
 import com.agupta07505.smartisland.ui.sections.SupportSection
 import com.agupta07505.smartisland.ui.sections.DeveloperOptionsSection
 import com.agupta07505.smartisland.ui.sections.FootballLiveSection
+import com.agupta07505.smartisland.ui.sections.FootballTeamsSection
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Code
@@ -494,6 +495,11 @@ fun SmartIslandHomeScreen(
 
                         StudioTab.Football -> {
                             FootballLiveSection(
+                                settings = settings,
+                                repository = resolvedRepository
+                            )
+                            // The four club pages, then the sample card the football page ends with.
+                            FootballTeamsSection(
                                 settings = settings,
                                 repository = resolvedRepository
                             )

@@ -845,12 +845,35 @@ class SmartIslandOverlayService : AccessibilityService() {
             context = this,
             scope = serviceScope,
             repository = notificationRepository,
-            enabled = { viewModel.displaySettings.value.footballScoresEnabled },
-            soundEnabled = { viewModel.displaySettings.value.footballGoalSound }
+            // Read fresh on every round, so a switch on the football page takes effect without a restart.
+            config = {
+                val s = viewModel.displaySettings.value
+                com.agupta07505.smartisland.util.FootballMonitorConfig(
+                    enabled = s.footballScoresEnabled,
+                    sound = s.footballGoalSound,
+                    vibrate = s.footballVibrate,
+                    cardSeconds = s.footballCardSeconds,
+                    favouriteTeamId = s.footballFavouriteTeam,
+                    cardsAndSubs = s.footballCardsAndSubs,
+                    notifyOutside = s.footballNotifyOutside,
+                    notifyOnlyFavourite = s.footballNotifyOnlyFavourite
+                )
+            }
         ).also { it.start() }
-        // Lets the football settings page hand-post the sample card while this service is alive.
+        // Lets the football pages hand-post a sample card, a goal or a booking card while this service is alive.
         com.agupta07505.smartisland.util.FootballDemoTrigger.install {
             footballScoresMonitor?.postDemo()
+        }
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installGoal { clubId, player ->
+            footballScoresMonitor?.postDemoGoal(clubId, player)
+        }
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installEvent { clubId, kind ->
+            val parsed = when (kind.lowercase()) {
+                "red" -> com.agupta07505.smartisland.util.FootballDataApi.Kind.Red
+                "sub", "substitution" -> com.agupta07505.smartisland.util.FootballDataApi.Kind.Substitution
+                else -> com.agupta07505.smartisland.util.FootballDataApi.Kind.Yellow
+            }
+            footballScoresMonitor?.postDemoEvent(clubId, parsed)
         }
 
         faceUnlockWatcher = com.agupta07505.smartisland.util.FaceUnlockWatcher(
@@ -1159,6 +1182,9 @@ class SmartIslandOverlayService : AccessibilityService() {
         footballScoresMonitor?.stop()
         footballScoresMonitor = null
         com.agupta07505.smartisland.util.FootballDemoTrigger.install(null)
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installGoal(null)
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installEvent(null)
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installStats(null)
         faceUnlockWatcher?.stop()
         faceUnlockWatcher = null
 

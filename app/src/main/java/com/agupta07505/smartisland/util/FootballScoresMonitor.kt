@@ -4,14 +4,13 @@
  * Licensed under the GNU GPL v3 License
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  *
- * Live football cards (keyless ESPN scores + goal celebration) added on top of the upstream app.
+ * Live football cards (keyless ESPN scores, goal cards with the scorer's picture) added on top of the upstream app.
  */
 
 package com.agupta07505.smartisland.util
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
@@ -22,11 +21,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.agupta07505.smartisland.data.INotificationRepository
+import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.FootballScore
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
-import java.net.HttpURLConnection
-import java.net.URL
+import java.util.ArrayDeque
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,36 +33,87 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
+
+/** The football settings the poller needs, read fresh on every round so a toggle takes effect at once. */
+data class FootballMonitorConfig(
+    val enabled: Boolean = true,
+    val sound: Boolean = true,
+    val vibrate: Boolean = true,
+    val cardSeconds: Int = 8,
+    val favouriteTeamId: String = FootballDataApi.DEFAULT_FAVOURITE,
+    val cardsAndSubs: Boolean = true,
+    val notifyOutside: Boolean = true,
+    val notifyOnlyFavourite: Boolean = false
+)
+
+/** The app's settings, in the small shape the monitor asks for. */
+fun SmartIslandSettings.footballMonitorConfig(): FootballMonitorConfig = FootballMonitorConfig(
+    enabled = footballScoresEnabled,
+    sound = footballGoalSound,
+    vibrate = footballVibrate,
+    cardSeconds = footballCardSeconds.coerceIn(3, 30),
+    favouriteTeamId = FootballDataApi.club(footballFavouriteTeam)?.id ?: FootballDataApi.DEFAULT_FAVOURITE,
+    cardsAndSubs = footballCardsAndSubs,
+    notifyOutside = footballNotifyOutside,
+    notifyOnlyFavourite = footballNotifyOnlyFavourite
+)
 
 /**
- * Keeps one live football card on the island for the clubs this build follows.
+ * Keeps one live football card on the island for the four clubs this build follows.
  *
  * ESPN's site API needs no key and no account, so the whole thing runs on the phone: poll while a followed match is
- * being played, keep the scoreboard card updated, and celebrate when one of the clubs scores. Nothing is polled (and
+ * being played, keep the scoreboard card updated, and when a club scores put a card up with the scorer's name, his
+ * minute and his picture. Goals that arrive together are queued and shown one after the other. Nothing is polled (and
  * no card is left behind) when none of the followed clubs is playing.
  */
 class FootballScoresMonitor(
     private val context: Context,
     private val scope: CoroutineScope,
     private val repository: INotificationRepository,
-    private val enabled: () -> Boolean,
-    private val soundEnabled: () -> Boolean = { true }
+    private val config: () -> FootballMonitorConfig
 ) {
     private var job: Job? = null
-    /** The hand-posted sample card, so the demo is not trampled by a poll landing mid-show. */
+    /** The hand-posted demo card, so a poll landing mid-show does not trample it. */
     private var demoJob: Job? = null
-    private var postedEventId: String? = null
     private var postedCardKey: String? = null
+    private var postedEventId: String? = null
     private var lastHomeScore = -1
     private var lastAwayScore = -1
     private var userDismissed = false
-    private var goalText = ""
-    private var goalAt = 0L
+    private val seenGoals = HashSet<String>()
+    private val seenEvents = HashSet<String>()
+    private val queue = ArrayDeque<Card>()
+    private var activeCard: Card? = null
+    private var activeCardAt = 0L
+    private var lastFeedbackAt = 0L
+    private var stats: FootballDataApi.Stats? = null
+    private var timeline: List<FootballScore.TimelineLine> = emptyList()
+    private var statsEventId = ""
+    private var statsFetchedAt = 0L
     private val crestCache = HashMap<String, Bitmap?>()
+    private var lastMatch: FootballDataApi.Match? = null
+    private val photoCache = HashMap<String, Bitmap?>()
+    private var demoMode = false
+
+    /** The island's own pages ask for the full stats of the match they are showing. */
+    fun requestStats(eventId: String) {
+        val match = lastMatch ?: return
+        if (match.eventId != eventId) return
+        scope.launch {
+            runSuspendCatchingLogged(TAG, "Football stats request failed") {
+                statsFetchedAt = 0L
+                refreshSummary(match, config())
+                val key = KEY_PREFIX + match.eventId
+                if (postedCardKey == key) {
+                    val refreshed = buildCard(match, key, config())
+                    repository.updateNotification(key) { current -> current.copy(football = refreshed.football) }
+                }
+            }
+        }
+    }
 
     fun start() {
+        FootballDemoTrigger.installStats { eventId -> requestStats(eventId) }
         if (job?.isActive == true) return
         job = scope.launch {
             runSuspendCatchingLogged(TAG, "Football loop failed") { loop() }
@@ -71,30 +121,36 @@ class FootballScoresMonitor(
     }
 
     fun stop() {
+        FootballDemoTrigger.installStats(null)
         job?.cancel()
         job = null
+        demoJob?.cancel()
+        demoJob = null
+        demoMode = false
         clearCard()
     }
 
     private suspend fun loop() {
         while (true) {
-            // Leave a hand-posted sample card alone while it is on screen.
+            // Leave a hand-posted demo card alone while it is on screen.
             if (demoJob?.isActive == true) {
                 delay(2_000L)
                 continue
             }
+            demoMode = false
+            val settings = config()
             val sleepMs = try {
-                if (!enabled()) {
+                if (!settings.enabled) {
                     clearCard()
                     IDLE_POLL_MS
                 } else {
-                    val match = fetchFollowedMatch()
-                    if (match == null || !match.live) {
+                    val match = pickMatch(settings)
+                    if (match == null) {
                         clearCard()
                         IDLE_POLL_MS
                     } else {
-                        publish(match)
-                        LIVE_POLL_MS
+                        publish(match, settings)
+                        nextSleep(settings)
                     }
                 }
             } catch (cancellation: CancellationException) {
@@ -107,98 +163,255 @@ class FootballScoresMonitor(
         }
     }
 
+    /** The match to draw: the favourite club's when it is playing, otherwise the first followed one. */
+    private suspend fun pickMatch(settings: FootballMonitorConfig): FootballDataApi.Match? {
+        val matches = FootballDataApi.liveMatches(FOLLOWED_IDS, settings.favouriteTeamId)
+        if (matches.isEmpty()) return null
+        return matches.firstOrNull { it.followedSide(settings.favouriteTeamId)?.id == settings.favouriteTeamId }
+            ?: matches.first()
+    }
+
+    /** Sleep until the next score check, or earlier when a queued goal card has had its turn. */
+    private fun nextSleep(settings: FootballMonitorConfig): Long {
+        if (queue.isNotEmpty() && activeCard != null) {
+            val remaining = settings.cardSeconds * 1_000L - (System.currentTimeMillis() - activeCardAt)
+            if (remaining > 500L) return remaining.coerceAtMost(LIVE_POLL_MS)
+        }
+        return LIVE_POLL_MS
+    }
+
     /** Puts the live card on the island, updating it in place, and pops it open when a goal has just gone in. */
-    private suspend fun publish(match: Match) {
+    private suspend fun publish(match: FootballDataApi.Match, settings: FootballMonitorConfig) {
         val key = KEY_PREFIX + match.eventId
         val isNewMatch = postedEventId != match.eventId
-        val scored = !isNewMatch && lastHomeScore >= 0 &&
-            (match.homeScore > lastHomeScore || match.awayScore > lastAwayScore)
-        if (scored) {
-            goalText = goalHeadline(match)
-            goalAt = System.currentTimeMillis()
+        if (isNewMatch) {
+            // A match we have just started watching: its goals are history, not news.
+            queue.clear()
+            activeCard = null
+            seenGoals.clear()
+            seenEvents.clear()
+            seenGoals += match.events.filter { it.isGoal }.map { it.signature }
+            seenEvents += match.events.filter { !it.isGoal }.map { it.signature }
+            stats = null
+            timeline = emptyList()
+            statsEventId = ""
+            statsFetchedAt = 0L
             userDismissed = false
-            playGoalFeedback()
+        } else {
+            for (event in match.events) {
+                if (event.isGoal) {
+                    if (seenGoals.add(event.signature)) queue += cardOf(event, match)
+                } else if (settings.cardsAndSubs && seenEvents.add(event.signature)) {
+                    queue += cardOf(event, match)
+                }
+            }
         }
+        lastMatch = match
         postedEventId = match.eventId
-        lastHomeScore = match.homeScore
-        lastAwayScore = match.awayScore
+        lastHomeScore = match.home.score
+        lastAwayScore = match.away.score
+        // Favourite club first: the goal the user actually wants is never behind a card of another club.
+        val ordered = queue.sortedByDescending { it.teamId == settings.favouriteTeamId }
+        queue.clear()
+        ordered.forEach { queue += it }
+
+        val showingNewCard = beginNextCardIfDue(settings)
+        refreshSummary(match, settings)
+        val card = activeCard
+        if (card != null && card.isGoal) enrichCard(card, match, settings)
 
         val onScreen = repository.notifications.value.any { it.key == key }
         // It was on the island, it is gone and we did not remove it: the user swiped the card away.
-        if (postedCardKey == key && !onScreen) userDismissed = true
-        if (userDismissed && !scored) return
-        // No point drawing on a dark screen; the card is posted as soon as the phone is picked up again (a goal stays
-        // inside the celebration window, so it still gets its show).
+        if (postedCardKey == key && !onScreen && !showingNewCard) userDismissed = true
+        if (userDismissed && activeCard == null) return
+        // No point drawing on a dark screen; the card is posted as soon as the phone is picked up again.
         if (!isInteractive()) return
 
-        val celebrating = goalText.isNotBlank() && System.currentTimeMillis() - goalAt <= CELEBRATION_MS
-        val card = buildCard(match, key, celebrating)
-        if (scored) {
+        val fresh = buildCard(match, key, settings)
+        if (showingNewCard || !onScreen) {
             // Their repository only auto-expands a brand-new card, so a goal re-posts it to get the pop-up.
             repository.removeNotification(key)
-            repository.postNotification(card, autoExpand = true)
-        } else if (onScreen) {
+            repository.postNotification(fresh, autoExpand = true)
+        } else {
             repository.updateNotification(key) { current ->
                 current.copy(
-                    title = card.title,
-                    text = card.text,
-                    icon = card.icon ?: current.icon,
-                    largeIcon = card.largeIcon ?: current.largeIcon,
-                    progress = card.progress,
-                    progressMax = card.progressMax,
-                    football = card.football
+                    title = fresh.title,
+                    text = fresh.text,
+                    icon = fresh.icon ?: current.icon,
+                    largeIcon = fresh.largeIcon ?: current.largeIcon,
+                    progress = fresh.progress,
+                    progressMax = fresh.progressMax,
+                    football = fresh.football
                 )
             }
-        } else {
-            repository.postNotification(card, autoExpand = true)
         }
         postedCardKey = key
     }
 
-    /**
-     * Puts a sample match on the island so the football card can be seen without waiting for a real kick-off: it goes
-     * up at 1-1, a few seconds later the goal goes in and the real celebration path runs (banner, pulse, buzz), then
-     * the card clears itself. Runs the same [publish] path a live match does, so the demo shows the real behaviour.
-     */
-    fun postDemo() {
-        if (demoJob?.isActive == true) return
-        demoJob = scope.launch {
-            runSuspendCatchingLogged(TAG, "Football demo failed") {
-                publish(DEMO_MATCH.copy(homeScore = 1, awayScore = 1))
-                delay(DEMO_GOAL_MS)
-                publish(DEMO_MATCH)
-                delay(DEMO_HOLD_MS)
-                if (postedEventId == DEMO_MATCH.eventId) clearCard()
+    /** Moves to the next queued card when it is due, and returns true when a new one just went up. */
+    private suspend fun beginNextCardIfDue(settings: FootballMonitorConfig): Boolean {
+        val now = System.currentTimeMillis()
+        if (activeCard != null && now - activeCardAt >= settings.cardSeconds * 1_000L) activeCard = null
+        if (activeCard != null || queue.isEmpty()) return false
+        val next = queue.removeFirst()
+        activeCard = next
+        activeCardAt = now
+        userDismissed = false
+        if (next.isGoal) {
+            if (now - lastFeedbackAt > 3_000L) {
+                lastFeedbackAt = now
+                playGoalFeedback(settings)
             }
+            if (settings.notifyOutside && (!settings.notifyOnlyFavourite || next.teamId == settings.favouriteTeamId)) {
+                val score = FootballScore(
+                    eventId = next.eventId,
+                    homeName = "",
+                    awayName = "",
+                    homeColor = next.clubColor,
+                    awayColor = next.clubColor,
+                    goalPlayerLatin = next.playerLatin,
+                    goalPlayerPersian = next.playerPersian,
+                    goalPlayerNumber = next.jersey,
+                    goalMinuteText = next.minuteText,
+                    goalKindLabel = next.kindLabel,
+                    goalAssistPersian = next.assistPersian,
+                    goalIsHome = next.isHome,
+                    goalHeadline = next.headline,
+                    goalAtMillis = now,
+                    goalPhoto = next.photo
+                )
+                val named = score.copy(
+                    homeName = if (next.isHome) next.clubName else next.opponentName,
+                    awayName = if (next.isHome) next.opponentName else next.clubName
+                )
+                FootballGoalNotifier.notifyGoal(context, named)
+            }
+        }
+        return true
+    }
+
+    /** Fills in the assist and the match stats, once per goal and then at most every couple of minutes. */
+    private suspend fun refreshSummary(match: FootballDataApi.Match, settings: FootballMonitorConfig) {
+        val now = System.currentTimeMillis()
+        val stale = statsEventId != match.eventId || now - statsFetchedAt > STATS_REFRESH_MS
+        if (!stale) return
+        val summary = FootballDataApi.summary(match.eventId, match.league) ?: return
+        stats = summary.stats
+        timeline = summary.timeline.map { item ->
+            FootballScore.TimelineLine(
+                minuteText = item.minuteText,
+                label = item.label,
+                player = item.playerPersian,
+                isHome = item.isHome
+            )
+        }
+        statsEventId = match.eventId
+        statsFetchedAt = now
+        val card = activeCard ?: return
+        if (card.assistPersian.isBlank()) {
+            val richer = summary.events.firstOrNull { it.signature == card.signature }
+            val assist = richer?.assistPersian.orEmpty()
+            if (assist.isNotBlank()) activeCard = card.copy(assistPersian = assist)
         }
     }
 
-    private suspend fun buildCard(match: Match, key: String, celebrating: Boolean): IslandNotification {
-        val homeCrest = crest(match.homeLogo)
-        val awayCrest = crest(match.awayLogo)
+    /** Downloads the scorer's picture when the card does not carry one yet. */
+    private suspend fun enrichCard(card: Card, match: FootballDataApi.Match, settings: FootballMonitorConfig) {
+        if (card.photo != null || card.playerLatin.isBlank()) return
+        val cached = synchronized(photoCache) { photoCache[card.playerLatin] }
+        if (cached != null) {
+            activeCard = card.copy(photo = cached)
+            return
+        }
+        val url = FootballDataApi.photoUrl(card.playerLatin, card.playerId, card.jersey, match.eventId, match.league)
+            ?: return
+        val bitmap = FootballDataApi.image(url) ?: return
+        synchronized(photoCache) { photoCache[card.playerLatin] = bitmap }
+        val current = activeCard ?: return
+        if (current.signature == card.signature) activeCard = current.copy(photo = bitmap)
+    }
+
+    /** A queued card, out of a scoreboard event of a live match. */
+    private fun cardOf(event: FootballDataApi.MatchEvent, match: FootballDataApi.Match): Card {
+        val club = FootballDataApi.club(event.teamId)
+        val side = if (event.isHome) match.home else match.away
+        val opponent = if (event.isHome) match.away else match.home
+        return Card(
+            signature = event.signature,
+            eventId = match.eventId,
+            league = match.league,
+            teamId = event.teamId,
+            clubName = club?.persian ?: side.persian,
+            clubLatin = club?.latin ?: side.latin,
+            opponentName = opponent.persian,
+            clubColor = club?.color ?: side.color,
+            playerLatin = event.playerLatin,
+            playerPersian = event.playerPersian,
+            playerId = event.playerId,
+            jersey = event.jersey,
+            minuteText = event.minuteText,
+            isHome = event.isHome,
+            kind = event.kind,
+            headline = event.headline,
+            kindLabel = event.kindLabel,
+            assistPersian = event.assistPersian,
+            photo = null
+        )
+    }
+
+    private suspend fun buildCard(match: FootballDataApi.Match, key: String, settings: FootballMonitorConfig): IslandNotification {
+        val homeCrest = crest(match.home.logo)
+        val awayCrest = crest(match.away.logo)
+        val card = activeCard?.takeIf { it.eventId == match.eventId }
+        val celebrating = card != null
         val football = FootballScore(
             eventId = match.eventId,
-            leagueName = match.leagueName,
-            homeName = match.homeName,
-            awayName = match.awayName,
-            homeAbbr = match.homeAbbr,
-            awayAbbr = match.awayAbbr,
-            homeScore = match.homeScore,
-            awayScore = match.awayScore,
-            homeColor = match.homeColor,
-            awayColor = match.awayColor,
+            leagueName = match.leagueLabel,
+            homeName = match.home.persian,
+            awayName = match.away.persian,
+            homeAbbr = match.home.abbr,
+            awayAbbr = match.away.abbr,
+            homeScore = match.home.score,
+            awayScore = match.away.score,
+            homeColor = match.home.color,
+            awayColor = match.away.color,
             minute = match.minute,
             minuteText = match.minuteText,
             statusText = match.statusText,
             isLive = match.live,
-            goalFlash = if (celebrating) goalText else ""
+            goalFlash = if (celebrating && card != null) card.headline else "",
+            goalPlayerLatin = card?.playerLatin.orEmpty(),
+            goalPlayerPersian = card?.playerPersian.orEmpty(),
+            goalPlayerNumber = card?.jersey.orEmpty(),
+            goalMinuteText = card?.minuteText.orEmpty(),
+            goalKindLabel = card?.kindLabel.orEmpty(),
+            goalAssistPersian = card?.assistPersian.orEmpty(),
+            goalIsHome = card?.isHome ?: true,
+            goalHeadline = card?.headline.orEmpty(),
+            goalQueueCount = queue.size,
+            goalAtMillis = if (celebrating) activeCardAt else 0L,
+            goalPhoto = card?.photo,
+            eventFlash = if (card != null && !card.isGoal) card.kindLabel else "",
+            homePossession = stats?.homePossession ?: 0,
+            awayPossession = stats?.awayPossession ?: 0,
+            homeShots = stats?.homeShots ?: 0,
+            awayShots = stats?.awayShots ?: 0,
+            homeOnTarget = stats?.homeOnTarget ?: 0,
+            awayOnTarget = stats?.awayOnTarget ?: 0,
+            homeCorners = stats?.homeCorners ?: 0,
+            awayCorners = stats?.awayCorners ?: 0,
+            timeline = timeline
         )
+        val headline = when {
+            celebrating && card != null -> "${card.headline} ${card.playerPersian}".trim()
+            else -> ""
+        }
         return IslandNotification(
             key = key,
             packageName = PACKAGE,
-            appName = match.leagueName,
+            appName = match.leagueLabel,
             title = football.scoreLine(),
-            text = football.statusLine(),
+            text = if (headline.isNotBlank()) headline else football.statusLine(),
             timeMillis = System.currentTimeMillis(),
             icon = homeCrest,
             largeIcon = awayCrest,
@@ -217,8 +430,14 @@ class FootballScoresMonitor(
         lastHomeScore = -1
         lastAwayScore = -1
         userDismissed = false
-        goalText = ""
-        goalAt = 0L
+        queue.clear()
+        activeCard = null
+        activeCardAt = 0L
+        seenGoals.clear()
+        seenEvents.clear()
+        stats = null
+        timeline = emptyList()
+        statsEventId = ""
     }
 
     private fun isInteractive(): Boolean {
@@ -226,172 +445,37 @@ class FootballScoresMonitor(
         return power.isInteractive
     }
 
-    // ---------- scores ----------
-
-    /** The first followed match that is being played right now, or null when none of them is. */
-    private suspend fun fetchFollowedMatch(): Match? = withContext(Dispatchers.IO) {
-        var live: Match? = null
-        for (league in LEAGUES) {
-            val body = httpGet("https://site.api.espn.com/apis/site/v2/sports/soccer/$league/scoreboard") ?: continue
-            val events = runCatchingLogged(TAG, "Scoreboard parse failed") {
-                JSONObject(body).optJSONArray("events")
-            } ?: continue
-            for (index in 0 until events.length()) {
-                val event = events.optJSONObject(index) ?: continue
-                val match = parseEvent(event, league) ?: continue
-                if (match.live) {
-                    live = match
-                    break
-                }
-            }
-            if (live != null) break
-        }
-        live
-    }
-
-    private fun parseEvent(event: JSONObject, league: String): Match? {
-        val competition = event.optJSONArray("competitions")?.optJSONObject(0) ?: return null
-        val competitors: JSONArray = competition.optJSONArray("competitors") ?: return null
-        var home: JSONObject? = null
-        var away: JSONObject? = null
-        for (index in 0 until competitors.length()) {
-            val competitor = competitors.optJSONObject(index) ?: continue
-            when (competitor.optString("homeAway")) {
-                "home" -> home = competitor
-                "away" -> away = competitor
-            }
-        }
-        val homeSide = home ?: return null
-        val awaySide = away ?: return null
-        val homeTeam = homeSide.optJSONObject("team") ?: return null
-        val awayTeam = awaySide.optJSONObject("team") ?: return null
-        val homeId = homeTeam.optString("id")
-        val awayId = awayTeam.optString("id")
-        if (homeId !in FOLLOWED_IDS && awayId !in FOLLOWED_IDS) return null
-
-        val status = competition.optJSONObject("status")
-        val type = status?.optJSONObject("type")
-        val state = type?.optString("state").orEmpty()
-        val detail = type?.optString("detail").orEmpty()
-        val clock = status?.optString("displayClock").orEmpty()
-        val live = state == "in"
-
-        return Match(
-            eventId = event.optString("id"),
-            leagueName = leagueLabel(league),
-            homeName = clubName(homeId, homeTeam.optString("displayName")),
-            awayName = clubName(awayId, awayTeam.optString("displayName")),
-            homeAbbr = homeTeam.optString("abbreviation"),
-            awayAbbr = awayTeam.optString("abbreviation"),
-            homeScore = homeSide.optString("score").toIntOrNull() ?: 0,
-            awayScore = awaySide.optString("score").toIntOrNull() ?: 0,
-            homeColor = teamColor(homeTeam.optString("color")),
-            awayColor = teamColor(awayTeam.optString("color")),
-            homeLogo = homeTeam.optString("logo"),
-            awayLogo = awayTeam.optString("logo"),
-            minute = clock.takeWhile { it.isDigit() }.toIntOrNull() ?: 0,
-            minuteText = clock.replace("'", "").trim(),
-            statusText = statusLabel(live, state, detail),
-            live = live
-        )
-    }
-
-    private fun goalHeadline(match: Match): String {
-        val scorer = when {
-            match.homeScore > lastHomeScore -> match.homeName
-            match.awayScore > lastAwayScore -> match.awayName
-            else -> ""
-        }
-        return if (scorer.isNotBlank()) "⚽ گل! $scorer" else "⚽ گل!"
-    }
-
-    private fun statusLabel(live: Boolean, state: String, detail: String): String = when {
-        live -> detail.ifBlank { "در جریان" }
-        state == "post" -> "پایان بازی"
-        detail.isNotBlank() -> detail
-        else -> "در انتظار شروع"
-    }
-
-    private fun leagueLabel(league: String): String = when (league) {
-        "esp.1" -> "لالیگا"
-        "eng.1" -> "لیگ برتر انگلیس"
-        else -> league
-    }
-
-    private fun clubName(teamId: String, fallback: String): String = CLUB_NAMES[teamId] ?: fallback
-
-    private fun teamColor(hex: String): Long {
-        val cleaned = hex.trim().removePrefix("#")
-        if (cleaned.length != 6) return 0xFF2563EBL
-        return cleaned.toLongOrNull(16)?.let { 0xFF000000L or it } ?: 0xFF2563EBL
-    }
-
-    // ---------- http ----------
-
-    private fun httpGet(url: String): String? = runCatchingLogged(TAG, "Football request failed") {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 8_000
-            requestMethod = "GET"
-            setRequestProperty("User-Agent", USER_AGENT)
-        }
-        try {
-            if (connection.responseCode !in 200..299) return@runCatchingLogged null
-            connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private suspend fun crest(url: String): Bitmap? {
         if (url.isBlank()) return null
         synchronized(crestCache) {
             if (crestCache.containsKey(url)) return crestCache[url]
         }
-        val bitmap = withContext(Dispatchers.IO) { downloadCrest(url) }
+        val bitmap = withContext(Dispatchers.IO) { FootballDataApi.image(url, crest = true) }
         synchronized(crestCache) { crestCache[url] = bitmap }
         return bitmap
     }
 
-    private fun downloadCrest(url: String): Bitmap? = runCatchingLogged(TAG, "Crest download failed") {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 8_000
-            requestMethod = "GET"
-            setRequestProperty("User-Agent", USER_AGENT)
-        }
-        try {
-            val decoded = connection.inputStream.use { BitmapFactory.decodeStream(it) } ?: return@runCatchingLogged null
-            if (decoded.width <= CREST_MAX_PX) {
-                decoded
-            } else {
-                val height = (CREST_MAX_PX.toFloat() * decoded.height / decoded.width).toInt().coerceAtLeast(1)
-                Bitmap.createScaledBitmap(decoded, CREST_MAX_PX, height, true)
-            }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     /** A buzz and a short beep, the way a score alert should feel; never louder than a notification. */
-    private fun playGoalFeedback() {
-        if (!soundEnabled()) return
-        runCatchingLogged(TAG, "Goal vibration failed") {
-            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            }
-            if (vibrator != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createWaveform(GOAL_PATTERN, -1))
+    private fun playGoalFeedback(settings: FootballMonitorConfig) {
+        if (settings.vibrate) {
+            runCatchingLogged(TAG, "Goal vibration failed") {
+                val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
                 } else {
                     @Suppress("DEPRECATION")
-                    vibrator.vibrate(600L)
+                    context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                }
+                if (vibrator != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        vibrator.vibrate(VibrationEffect.createWaveform(GOAL_PATTERN, -1))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        vibrator.vibrate(600L)
+                    }
                 }
             }
         }
+        if (!settings.sound) return
         runCatchingLogged(TAG, "Goal tone failed") {
             val tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
             tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 220)
@@ -399,24 +483,209 @@ class FootballScoresMonitor(
         }
     }
 
-    private data class Match(
+    // ---------- demos the app's own pages fire ----------
+
+    /**
+     * Puts a sample match on the island so the football card can be seen without waiting for a real kick-off: it goes
+     * up at 1-1, a few seconds later the goal goes in and the real card path runs (picture, animation, buzz), then the
+     * card clears itself.
+     */
+    fun postDemo() {
+        if (demoJob?.isActive == true) return
+        val match = demoMatch(FootballDataApi.DEFAULT_FAVOURITE) ?: return
+        demoJob = scope.launch {
+            runSuspendCatchingLogged(TAG, "Football demo failed") {
+                demoMode = true
+                queue.clear()
+                activeCard = null
+                val opening = match.copy(
+                    home = match.home.copy(score = 1),
+                    away = match.away.copy(score = 1)
+                )
+                postDemoCard(opening, null, config())
+                delay(DEMO_GOAL_MS)
+                val star = DEMO_STARS[opening.home.id] ?: DEMO_STARS[FootballDataApi.DEFAULT_FAVOURITE] ?: return@runSuspendCatchingLogged
+                val goal = demoCard(opening, star, "23", FootballDataApi.Kind.Goal)
+                postDemoCard(opening.copy(home = opening.home.copy(score = 2)), goal, config())
+                delay(DEMO_HOLD_MS)
+                if (demoMode) {
+                    demoMode = false
+                    clearCard()
+                }
+            }
+        }
+    }
+
+    /** Shows one goal card for a chosen club and player; the demo page uses it for every animation style. */
+    fun postDemoGoal(clubId: String, playerLatin: String) {
+        val match = demoMatch(clubId) ?: return
+        val star = playerLatin.takeIf { it.isNotBlank() } ?: DEMO_STARS[clubId].orEmpty()
+        if (star.isBlank()) return
+        fireDemoCard(match, demoCard(match, star, randomMinute(), FootballDataApi.Kind.Goal))
+    }
+
+    /** Shows a yellow card, a red card or a substitution card, the way a live match would. */
+    fun postDemoEvent(clubId: String, kind: FootballDataApi.Kind) {
+        val match = demoMatch(clubId) ?: return
+        val star = DEMO_STARS[clubId].orEmpty()
+        if (star.isBlank()) return
+        val label = when (kind) {
+            FootballDataApi.Kind.Red -> "کارت قرمز"
+            FootballDataApi.Kind.Substitution -> "تعویض"
+            else -> "کارت زرد"
+        }
+        fireDemoCard(match, demoCard(match, star, randomMinute(), kind, label))
+    }
+
+    private fun randomMinute(): String = (12 + (Math.random() * 70).toInt()).toString()
+
+    private fun fireDemoCard(match: FootballDataApi.Match, card: Card) {
+        if (demoJob?.isActive == true) return
+        demoJob = scope.launch {
+            runSuspendCatchingLogged(TAG, "Football demo card failed") {
+                demoMode = true
+                queue.clear()
+                postDemoCard(match, card, config())
+                delay(config().cardSeconds * 1_000L + 6_000L)
+                if (demoMode) {
+                    demoMode = false
+                    clearCard()
+                }
+            }
+        }
+    }
+
+    private suspend fun postDemoCard(match: FootballDataApi.Match, card: Card?, settings: FootballMonitorConfig) {
+        if (card != null) {
+            var enriched = card
+            if (card.isGoal) {
+                val url = FootballDataApi.photoUrl(card.playerLatin, card.playerId, card.jersey, match.eventId, match.league)
+                val bitmap = url?.let { FootballDataApi.image(it) }
+                if (bitmap != null) enriched = card.copy(photo = bitmap)
+            }
+            activeCard = enriched
+            activeCardAt = System.currentTimeMillis()
+            if (enriched.isGoal) playGoalFeedback(settings)
+        } else {
+            activeCard = null
+        }
+        postedEventId = null
+        userDismissed = false
+        stats = null
+        timeline = emptyList()
+        actOnCard(match, settings)
+    }
+
+    /** Posts (or refreshes) the island card for a demo match, without going through the poll loop. */
+    private suspend fun actOnCard(match: FootballDataApi.Match, settings: FootballMonitorConfig) {
+        if (!isInteractive()) return
+        val key = KEY_PREFIX + match.eventId
+        val card = buildCard(match, key, settings)
+        repository.removeNotification(key)
+        repository.postNotification(card, autoExpand = true)
+        postedCardKey = key
+    }
+
+    private fun demoCard(
+        match: FootballDataApi.Match,
+        playerLatin: String,
+        minute: String,
+        kind: FootballDataApi.Kind,
+        label: String = ""
+    ): Card {
+        val clubId = if (match.home.followed) match.home.id else match.away.id
+        val isHome = match.home.id == clubId
+        val side = if (isHome) match.home else match.away
+        val club = FootballDataApi.club(clubId)
+        val playerId = DEMO_PLAYER_IDS[FootballNames.normalize(playerLatin)].orEmpty()
+        return Card(
+            signature = "demo:${match.eventId}:$kind:$minute:$playerLatin",
+            eventId = match.eventId,
+            league = match.league,
+            teamId = clubId,
+            clubName = club?.persian ?: side.persian,
+            clubLatin = club?.latin ?: side.latin,
+            opponentName = if (isHome) match.away.persian else match.home.persian,
+            clubColor = club?.color ?: side.color,
+            playerLatin = playerLatin,
+            playerPersian = FootballNames.display(playerLatin),
+            playerId = playerId,
+            jersey = DEMO_PLAYER_JERSEYS[FootballNames.normalize(playerLatin)].orEmpty(),
+            minuteText = minute,
+            isHome = isHome,
+            kind = kind,
+            headline = when (kind) {
+                FootballDataApi.Kind.Penalty -> "⚽ گل از روی نقطهٔ پنالتی!"
+                FootballDataApi.Kind.OwnGoal -> "⚽ گل به‌خودی!"
+                FootballDataApi.Kind.Red -> "🟥 کارت قرمز"
+                FootballDataApi.Kind.Yellow -> "🟨 کارت زرد"
+                FootballDataApi.Kind.Substitution -> "🔁 تعویض"
+                else -> "⚽ گل!"
+            },
+            kindLabel = label.ifBlank {
+                when (kind) {
+                    FootballDataApi.Kind.Red -> "کارت قرمز"
+                    FootballDataApi.Kind.Yellow -> "کارت زرد"
+                    FootballDataApi.Kind.Substitution -> "تعویض"
+                    FootballDataApi.Kind.Penalty -> "پنالتی"
+                    else -> ""
+                }
+            },
+            assistPersian = if (kind == FootballDataApi.Kind.Goal) DEMO_ASSISTS[FootballNames.normalize(playerLatin)].orEmpty() else "",
+            photo = null
+        )
+    }
+
+    /** A made-up but realistic match for one of the four clubs, used by the demo buttons. */
+    private fun demoMatch(clubId: String): FootballDataApi.Match? {
+        val club = FootballDataApi.club(clubId) ?: FootballDataApi.club(FootballDataApi.DEFAULT_FAVOURITE) ?: return null
+        val rival = FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league == club.league }
+            ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id }
+            ?: return null
+        val home = FootballDataApi.Side(club.id, club.latin, club.persian, club.abbr, 2, club.color, club.logo, true, true)
+        val away = FootballDataApi.Side(rival.id, rival.latin, rival.persian, rival.abbr, 1, rival.color, rival.logo, false, true)
+        return FootballDataApi.Match(
+            eventId = "sample-diazland-${club.id}",
+            league = club.league,
+            leagueLabel = FootballDataApi.leagueLabel(club.league),
+            home = home,
+            away = away,
+            minute = 67,
+            minuteText = "67",
+            statusText = "در جریان",
+            live = true,
+            kickoffMillis = System.currentTimeMillis() - 67 * 60_000L,
+            events = emptyList()
+        )
+    }
+
+    /** A queued card: one goal, card or substitution, everything the card needs to draw itself. */
+    private data class Card(
+        val signature: String,
         val eventId: String,
-        val leagueName: String,
-        val homeName: String,
-        val awayName: String,
-        val homeAbbr: String,
-        val awayAbbr: String,
-        val homeScore: Int,
-        val awayScore: Int,
-        val homeColor: Long,
-        val awayColor: Long,
-        val homeLogo: String,
-        val awayLogo: String,
-        val minute: Int,
+        val league: String,
+        val teamId: String,
+        val clubName: String,
+        val clubLatin: String,
+        val opponentName: String,
+        val clubColor: Long,
+        val playerLatin: String,
+        val playerPersian: String,
+        val playerId: String,
+        val jersey: String,
         val minuteText: String,
-        val statusText: String,
-        val live: Boolean
-    )
+        val isHome: Boolean,
+        val kind: FootballDataApi.Kind,
+        val headline: String,
+        val kindLabel: String,
+        val assistPersian: String,
+        val photo: Bitmap?
+    ) {
+        val isGoal: Boolean
+            get() = kind == FootballDataApi.Kind.Goal || kind == FootballDataApi.Kind.Header ||
+                kind == FootballDataApi.Kind.FreeKick || kind == FootballDataApi.Kind.Penalty ||
+                kind == FootballDataApi.Kind.OwnGoal
+    }
 
     companion object {
         private const val TAG = "FootballScoresMonitor"
@@ -426,70 +695,105 @@ class FootballScoresMonitor(
         const val PACKAGE = "com.android.systemui"
 
         private const val KEY_PREFIX = "football_"
-        private const val USER_AGENT = "SmartIsland/1.0 (Android)"
-        private const val CREST_MAX_PX = 144
-
-        private const val LIVE_POLL_MS = 25_000L
+        private const val LIVE_POLL_MS = 20_000L
         private const val IDLE_POLL_MS = 10 * 60_000L
         private const val RETRY_POLL_MS = 2 * 60_000L
-        private const val CELEBRATION_MS = 20_000L
+        private const val STATS_REFRESH_MS = 300_000L
 
         private val GOAL_PATTERN = longArrayOf(0L, 140L, 90L, 140L, 90L, 260L)
 
-        /** How long the sample card sits at 1-1 before the demo goal, and how long the celebration stays up. */
+        /** How long the first sample card sits at 1-1 before the demo goal, and how long the celebration stays up. */
         private const val DEMO_GOAL_MS = 5_000L
         private const val DEMO_HOLD_MS = 22_000L
 
-        /** The scoreboard the settings page shows as a sample: the same colours, crests and layout a live match gets. */
-        private val DEMO_MATCH = Match(
-            eventId = "sample-diazland",
-            leagueName = "لالیگا",
-            homeName = "رئال مادرید",
-            awayName = "بارسلونا",
-            homeAbbr = "RMA",
-            awayAbbr = "BAR",
-            homeScore = 2,
-            awayScore = 1,
-            homeColor = 0xFFFEBE10,
-            awayColor = 0xFFA50044,
-            homeLogo = "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
-            awayLogo = "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
-            minute = 67,
-            minuteText = "67",
-            statusText = "در جریان",
-            live = true
+        private val FOLLOWED_IDS = FootballDataApi.CLUBS.map { it.id }.toSet()
+
+        /** One star per club, so a demo card has a real face on it. */
+        private val DEMO_STARS = mapOf(
+            "86" to "Kylian Mbappé",
+            "83" to "Lamine Yamal",
+            "363" to "Cole Palmer",
+            "382" to "Erling Haaland"
         )
 
-        /** La Liga and the Premier League cover the followed clubs. */
-        private val LEAGUES = listOf("esp.1", "eng.1")
+        private val DEMO_PLAYER_IDS = mapOf(
+            "kylian mbappe" to "231388",
+            "lamine yamal" to "362150",
+            "cole palmer" to "296395",
+            "erling haaland" to "253989"
+        )
 
-        private val FOLLOWED_IDS = setOf("86", "83", "363", "382")
+        private val DEMO_PLAYER_JERSEYS = mapOf(
+            "kylian mbappe" to "10",
+            "lamine yamal" to "10",
+            "cole palmer" to "10",
+            "erling haaland" to "9"
+        )
 
-        private val CLUB_NAMES = mapOf(
-            "86" to "رئال مادرید",
-            "83" to "بارسلونا",
-            "363" to "چلسی",
-            "382" to "منچستر سیتی"
+        private val DEMO_ASSISTS = mapOf(
+            "kylian mbappe" to "وینیسیوس جونیور",
+            "lamine yamal" to "رافینیا",
+            "cole palmer" to "انزو فرناندز",
+            "erling haaland" to "فودن"
         )
     }
 }
 
 /**
- * Bridge between the settings page and the running overlay: the service installs its handler while it is alive, so the
- * football page can hand-post the sample card without going through the notification pipeline.
+ * Bridge between the app's own pages and the running overlay: the service installs its handler while it is alive, so
+ * the football pages can hand-post cards without going through the notification pipeline.
  */
 object FootballDemoTrigger {
     @Volatile
     private var handler: (() -> Unit)? = null
+    @Volatile
+    private var goalHandler: ((String, String) -> Unit)? = null
+    @Volatile
+    private var eventHandler: ((String, String) -> Unit)? = null
+    @Volatile
+    private var statsHandler: ((String) -> Unit)? = null
 
     fun install(handler: (() -> Unit)?) {
         this.handler = handler
+    }
+
+    fun installGoal(handler: ((String, String) -> Unit)?) {
+        this.goalHandler = handler
+    }
+
+    fun installEvent(handler: ((String, String) -> Unit)?) {
+        this.eventHandler = handler
+    }
+
+    fun installStats(handler: ((String) -> Unit)?) {
+        this.statsHandler = handler
+    }
+
+    /** Asks the running island for the stats of a match the user is looking at. */
+    fun requestStats(eventId: String): Boolean {
+        val current = statsHandler ?: return false
+        current(eventId)
+        return true
     }
 
     /** Returns false when the island service is not running, so the caller can tell the user to switch it on. */
     fun fire(): Boolean {
         val current = handler ?: return false
         current()
+        return true
+    }
+
+    /** Shows a goal card for [clubId] and [playerLatin] on the island; false when the island is not running. */
+    fun fireGoal(clubId: String, playerLatin: String): Boolean {
+        val current = goalHandler ?: return false
+        current(clubId, playerLatin)
+        return true
+    }
+
+    /** Shows a card or substitution card for [clubId]; [kind] is one of "yellow", "red", "sub". */
+    fun fireEvent(clubId: String, kind: String): Boolean {
+        val current = eventHandler ?: return false
+        current(clubId, kind)
         return true
     }
 }

@@ -67,6 +67,20 @@ data class SmartIslandSettings(
     val footballScoresEnabled: Boolean = true,
     /** Buzz (and a short tone) when one of the followed clubs scores. */
     val footballGoalSound: Boolean = true,
+    /** The buzz on its own, so it can stay on while the tone is off. */
+    val footballVibrate: Boolean = true,
+    /** How long one goal card stays up before the next one in the queue takes its place. */
+    val footballCardSeconds: Int = 8,
+    /** Which celebration animation runs on the goal card (0..4). */
+    val footballAnimation: Int = 0,
+    /** Yellow cards, red cards and substitutions get a short card of their own too. */
+    val footballCardsAndSubs: Boolean = true,
+    /** A normal Android notification, with the scorer's picture, for when the screen is off or the island is hidden. */
+    val footballNotifyOutside: Boolean = true,
+    /** Only the favourite club's goals send that notification. */
+    val footballNotifyOnlyFavourite: Boolean = false,
+    /** The club whose page sits on top of the football tab and whose goals get the loudest treatment. */
+    val footballFavouriteTeam: String = "86",
     val disabledNotificationPackages: Set<String> = emptySet(),
     val disabledSoundPackages: Set<String> = emptySet(),
     val disabledEvents: Set<String> = emptySet(),
@@ -473,6 +487,13 @@ data class SmartIslandSettings(
         settingsObj.put("navigationEnabled", navigationEnabled)
         settingsObj.put("footballScoresEnabled", footballScoresEnabled)
         settingsObj.put("footballGoalSound", footballGoalSound)
+        settingsObj.put("footballVibrate", footballVibrate)
+        settingsObj.put("footballCardSeconds", footballCardSeconds)
+        settingsObj.put("footballAnimation", footballAnimation)
+        settingsObj.put("footballCardsAndSubs", footballCardsAndSubs)
+        settingsObj.put("footballNotifyOutside", footballNotifyOutside)
+        settingsObj.put("footballNotifyOnlyFavourite", footballNotifyOnlyFavourite)
+        settingsObj.put("footballFavouriteTeam", footballFavouriteTeam)
 
         val disabledNotifArray = JSONArray()
         disabledNotificationPackages.forEach { disabledNotifArray.put(it) }
@@ -922,6 +943,13 @@ data class SmartIslandSettings(
                 navigationEnabled = obj.optBoolean("navigationEnabled", defaults.navigationEnabled),
                 footballScoresEnabled = obj.optBoolean("footballScoresEnabled", defaults.footballScoresEnabled),
                 footballGoalSound = obj.optBoolean("footballGoalSound", defaults.footballGoalSound),
+                footballVibrate = obj.optBoolean("footballVibrate", defaults.footballVibrate),
+                footballCardSeconds = obj.optInt("footballCardSeconds", defaults.footballCardSeconds).coerceIn(3, 30),
+                footballAnimation = obj.optInt("footballAnimation", defaults.footballAnimation).coerceIn(0, 4),
+                footballCardsAndSubs = obj.optBoolean("footballCardsAndSubs", defaults.footballCardsAndSubs),
+                footballNotifyOutside = obj.optBoolean("footballNotifyOutside", defaults.footballNotifyOutside),
+                footballNotifyOnlyFavourite = obj.optBoolean("footballNotifyOnlyFavourite", defaults.footballNotifyOnlyFavourite),
+                footballFavouriteTeam = obj.optString("footballFavouriteTeam", defaults.footballFavouriteTeam),
                 disabledNotificationPackages = safeStringSet("disabledNotificationPackages", defaults.disabledNotificationPackages),
                 disabledSoundPackages = safeStringSet("disabledSoundPackages", defaults.disabledSoundPackages),
                 disabledEvents = safeStringSet("disabledEvents", defaults.disabledEvents),

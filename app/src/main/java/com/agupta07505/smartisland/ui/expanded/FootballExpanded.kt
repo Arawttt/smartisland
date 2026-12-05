@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,13 @@ fun FootballExpanded(
     val homeColor = Color(football?.homeColor ?: 0xFF2563EBL)
     val awayColor = Color(football?.awayColor ?: 0xFFDC2626L)
     val celebrating = !football?.goalFlash.isNullOrBlank()
+    // The island's own page needs the stats of whatever match it is showing, so it asks the monitor directly.
+    LaunchedEffect(notification?.key, football?.eventId) {
+        val eventId = football?.eventId
+        if (!eventId.isNullOrBlank()) {
+            com.agupta07505.smartisland.util.FootballDemoTrigger.requestStats(eventId)
+        }
+    }
 
     val pulse = rememberInfiniteTransition(label = "goalCelebration")
     val pulseScale by pulse.animateFloat(
@@ -203,7 +211,10 @@ fun FootballExpanded(
             }
         }
 
-        if (celebrating) {
+        if (football != null && football.hasGoalCard) {
+            // The scorer's picture, his name, the minute and the celebration, in one block.
+            FootballGoalCard(football = football, animationStyle = settings.footballAnimation)
+        } else if (celebrating) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -223,6 +234,126 @@ fun FootballExpanded(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        if (football != null && football.hasStats) {
+            MatchStatsBlock(football = football, homeColor = homeColor, awayColor = awayColor)
+        }
+
+        if (football != null && football.timeline.isNotEmpty()) {
+            TimelineBlock(football = football, homeColor = homeColor, awayColor = awayColor)
+        }
+    }
+}
+
+/** Possession, shots and corners, drawn as two-sided bars in the clubs' colours. */
+@Composable
+private fun MatchStatsBlock(football: FootballScore, homeColor: Color, awayColor: Color) {
+    val palette = LocalIslandPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.pick(Color(0xFF141414), Color(0xFFE4E2E6)))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(text = "آمار بازی", color = palette.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        StatRow(label = "مالکیت", home = "${FootballScore.persianDigits(football.homePossession.toString())}٪",
+            away = "${FootballScore.persianDigits(football.awayPossession.toString())}٪",
+            ratio = football.homePossession.toFloat() / (football.homePossession + football.awayPossession).coerceAtLeast(1),
+            homeColor = homeColor, awayColor = awayColor)
+        StatRow(label = "شوت", home = FootballScore.persianDigits(football.homeShots.toString()),
+            away = FootballScore.persianDigits(football.awayShots.toString()),
+            ratio = football.homeShots.toFloat() / (football.homeShots + football.awayShots).coerceAtLeast(1),
+            homeColor = homeColor, awayColor = awayColor)
+        if (football.homeOnTarget + football.awayOnTarget > 0) {
+            StatRow(label = "شوت در چارچوب", home = FootballScore.persianDigits(football.homeOnTarget.toString()),
+                away = FootballScore.persianDigits(football.awayOnTarget.toString()),
+                ratio = football.homeOnTarget.toFloat() / (football.homeOnTarget + football.awayOnTarget).coerceAtLeast(1),
+                homeColor = homeColor, awayColor = awayColor)
+        }
+        StatRow(label = "کرنر", home = FootballScore.persianDigits(football.homeCorners.toString()),
+            away = FootballScore.persianDigits(football.awayCorners.toString()),
+            ratio = football.homeCorners.toFloat() / (football.homeCorners + football.awayCorners).coerceAtLeast(1),
+            homeColor = homeColor, awayColor = awayColor)
+    }
+}
+
+@Composable
+private fun StatRow(
+    label: String,
+    home: String,
+    away: String,
+    ratio: Float,
+    homeColor: Color,
+    awayColor: Color
+) {
+    val palette = LocalIslandPalette.current
+    val fraction = ratio.coerceIn(0f, 1f)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(text = home, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(text = label, color = palette.textMuted, fontSize = 10.sp)
+            Text(text = away, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .clip(RoundedCornerShape(3.dp)),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(fraction.coerceAtLeast(0.02f))
+                    .height(5.dp)
+                    .background(homeColor)
+            )
+            Box(
+                modifier = Modifier
+                    .weight((1f - fraction).coerceAtLeast(0.02f))
+                    .height(5.dp)
+                    .background(awayColor.copy(alpha = 0.75f))
+            )
+        }
+    }
+}
+
+/** The match so far: goals, cards and substitutions in order. */
+@Composable
+private fun TimelineBlock(football: FootballScore, homeColor: Color, awayColor: Color) {
+    val palette = LocalIslandPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.pick(Color(0xFF141414), Color(0xFFE4E2E6)))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(text = "رخدادهای بازی", color = palette.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        for (line in football.timeline) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(if (line.isHome) homeColor else awayColor)
+                )
+                Text(
+                    text = line.text(),
+                    color = palette.textSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

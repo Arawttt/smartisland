@@ -126,6 +126,97 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         rowKey = null
     )
 
+    // DiazLand: every choice on the football page is searchable too.
+    add(
+        id = "football.teams",
+        title = "تیم‌ها",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "بازی بعدی، نتیجه‌های اخیر و بازیکنان چهار تیم",
+        keywords = listOf("team", "teams", "club", "squad", "players", "tیم", "تیم", "بازیکنان", "رئال", "بارسلونا", "چلسی", "منچستر")
+    )
+    add(
+        id = "football.scores_enabled",
+        title = "نتیجه زنده فوتبال",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "کارت امتیاز روی جزیره",
+        keywords = listOf("score", "live", "football", "soccer", "espn", "فوتبال", "نتیجه", "زنده"),
+        rowKey = "np.football_scores_enabled"
+    )
+    add(
+        id = "football.goal_sound",
+        title = "صدای جشن گل",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "بوق کوتاه لحظهٔ گل",
+        keywords = listOf("sound", "goal", "beep", "tone", "صدا", "گل", "بوق"),
+        rowKey = "np.football_goal_sound"
+    )
+    add(
+        id = "football.vibrate",
+        title = "لرزش جشن گل",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "لرزش کوتاه همراه کارت گل",
+        keywords = listOf("vibrate", "vibration", "haptic", "goal", "لرزش", "ویبره", "گل"),
+        rowKey = "np.football_vibrate"
+    )
+    add(
+        id = "football.animation",
+        title = "انیمیشن جشن",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "پنج حالت انیمیشن کارت گل",
+        keywords = listOf("animation", "celebration", "goal", "confetti", "انیمیشن", "جشن", "گل"),
+        rowKey = "np.football_animation"
+    )
+    add(
+        id = "football.card_seconds",
+        title = "مدت نمایش کارت گل",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "چند ثانیه کارت گل روی جزیره بماند",
+        keywords = listOf("seconds", "duration", "card", "goal", "ثانیه", "مدت", "کارت", "گل"),
+        rowKey = "np.football_card_seconds"
+    )
+    add(
+        id = "football.cards_subs",
+        title = "کارت زرد، قرمز و تعویض",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "کارت زرد و قرمز و تعویض هم روی جزیره بیاید",
+        keywords = listOf("yellow", "red", "card", "substitution", "sub", "کارت", "زرد", "قرمز", "تعویض"),
+        rowKey = "np.football_cards_subs"
+    )
+    add(
+        id = "football.notify_outside",
+        title = "اعلان گل در نوار اعلان",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.Notifications,
+        subtitle = "اعلان گوشی با عکس گل‌زن، بیرون از اپ",
+        keywords = listOf("notification", "goal", "outside", "alert", "اعلان", "گل", "نوار اعلان"),
+        rowKey = "np.football_notify_outside"
+    )
+    add(
+        id = "football.only_favourite",
+        title = "فقط گل‌های تیم محبوب",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.Notifications,
+        subtitle = "اعلان فقط برای تیم محبوب",
+        keywords = listOf("favourite", "favorite", "only", "team", "notify", "محبوب", "تیم", "فقط"),
+        rowKey = "np.football_notify_only_favourite"
+    )
+
     add(
         "layout.anim_portrait", str(R.string.anim_speed_title_portrait), SearchTarget.Tab(StudioTab.Position, false),
         layout, Icons.Rounded.Tune, str(R.string.anim_speed_desc),

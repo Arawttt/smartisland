@@ -79,6 +79,13 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val NavigationEnabled = booleanPreferencesKey("navigation_enabled")
         val FootballScoresEnabled = booleanPreferencesKey("football_scores_enabled")
         val FootballGoalSound = booleanPreferencesKey("football_goal_sound")
+        val FootballVibrate = booleanPreferencesKey("football_vibrate")
+        val FootballCardSeconds = intPreferencesKey("football_card_seconds")
+        val FootballAnimation = intPreferencesKey("football_animation")
+        val FootballCardsAndSubs = booleanPreferencesKey("football_cards_and_subs")
+        val FootballNotifyOutside = booleanPreferencesKey("football_notify_outside")
+        val FootballNotifyOnlyFavourite = booleanPreferencesKey("football_notify_only_favourite")
+        val FootballFavouriteTeam = stringPreferencesKey("football_favourite_team")
         val DisabledNotificationPackages = stringSetPreferencesKey("disabled_notification_packages")
         val DisabledSoundPackages = stringSetPreferencesKey("disabled_sound_packages")
         val DisabledEvents = stringSetPreferencesKey("disabled_events")
@@ -366,6 +373,20 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?: defaults.footballScoresEnabled,
                 footballGoalSound = prefs[Keys.FootballGoalSound]
                     ?: defaults.footballGoalSound,
+                footballVibrate = prefs[Keys.FootballVibrate]
+                    ?: defaults.footballVibrate,
+                footballCardSeconds = (prefs[Keys.FootballCardSeconds]
+                    ?: defaults.footballCardSeconds).coerceIn(3, 30),
+                footballAnimation = (prefs[Keys.FootballAnimation]
+                    ?: defaults.footballAnimation).coerceIn(0, 4),
+                footballCardsAndSubs = prefs[Keys.FootballCardsAndSubs]
+                    ?: defaults.footballCardsAndSubs,
+                footballNotifyOutside = prefs[Keys.FootballNotifyOutside]
+                    ?: defaults.footballNotifyOutside,
+                footballNotifyOnlyFavourite = prefs[Keys.FootballNotifyOnlyFavourite]
+                    ?: defaults.footballNotifyOnlyFavourite,
+                footballFavouriteTeam = prefs[Keys.FootballFavouriteTeam]
+                    ?: defaults.footballFavouriteTeam,
                 disabledNotificationPackages = prefs[Keys.DisabledNotificationPackages]
                     ?.asSequence()
                     ?.filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
@@ -1029,6 +1050,20 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun setFootballGoalSound(value: Boolean) = editSafely { it[Keys.FootballGoalSound] = value }
 
+    suspend fun setFootballVibrate(value: Boolean) = editSafely { it[Keys.FootballVibrate] = value }
+
+    suspend fun setFootballCardSeconds(value: Int) = editSafely { it[Keys.FootballCardSeconds] = value.coerceIn(3, 30) }
+
+    suspend fun setFootballAnimation(value: Int) = editSafely { it[Keys.FootballAnimation] = value.coerceIn(0, 4) }
+
+    suspend fun setFootballCardsAndSubs(value: Boolean) = editSafely { it[Keys.FootballCardsAndSubs] = value }
+
+    suspend fun setFootballNotifyOutside(value: Boolean) = editSafely { it[Keys.FootballNotifyOutside] = value }
+
+    suspend fun setFootballNotifyOnlyFavourite(value: Boolean) = editSafely { it[Keys.FootballNotifyOnlyFavourite] = value }
+
+    suspend fun setFootballFavouriteTeam(value: String) = editSafely { it[Keys.FootballFavouriteTeam] = value }
+
     suspend fun resetTimings() = editSafely {
         val d = SmartIslandSettings.Default
         it[Keys.IdleTimeoutMs] = d.idleTimeoutMs
@@ -1461,6 +1496,13 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.NavigationEnabled] = settings.navigationEnabled
         prefs[Keys.FootballScoresEnabled] = settings.footballScoresEnabled
         prefs[Keys.FootballGoalSound] = settings.footballGoalSound
+        prefs[Keys.FootballVibrate] = settings.footballVibrate
+        prefs[Keys.FootballCardSeconds] = settings.footballCardSeconds
+        prefs[Keys.FootballAnimation] = settings.footballAnimation
+        prefs[Keys.FootballCardsAndSubs] = settings.footballCardsAndSubs
+        prefs[Keys.FootballNotifyOutside] = settings.footballNotifyOutside
+        prefs[Keys.FootballNotifyOnlyFavourite] = settings.footballNotifyOnlyFavourite
+        prefs[Keys.FootballFavouriteTeam] = settings.footballFavouriteTeam
         prefs[Keys.DisabledNotificationPackages] = settings.disabledNotificationPackages
             .asSequence()
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
