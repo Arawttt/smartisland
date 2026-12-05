@@ -25,8 +25,8 @@ fun ScreenRecordingExpanded(
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
         accent = Color(settings.screenRecordingColor),
-        defaultTitle = "Screen recording",
-        statusLabel = "Screen recording",
+        defaultTitle = "ضبط صفحه",
+        statusLabel = "ضبط صفحه",
         leadingIcon = null
     )
 }

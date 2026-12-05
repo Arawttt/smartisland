@@ -8,11 +8,25 @@
 package com.agupta07505.smartisland
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import dagger.hilt.android.HiltAndroidApp
+import java.util.Locale
 
 @HiltAndroidApp
 class SmartIslandApp : Application() {
+
+    // DiazLand ships with Persian as its one language: pin the app to fa-IR so the whole UI
+    // reads right-to-left and in Persian on every phone, whatever the system language is.
+    override fun attachBaseContext(base: Context) {
+        val persian = Locale("fa", "IR")
+        val config = Configuration(base.resources.configuration)
+        config.setLocale(persian)
+        config.setLayoutDirection(persian)
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
+
     override fun onCreate() {
         super.onCreate()
         // A process the system restarted keeps recording from its first line, before settings load.

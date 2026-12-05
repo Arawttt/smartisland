@@ -71,8 +71,8 @@ fun BluetoothExpanded(
     onCollapse: () -> Unit,
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
-    val deviceName = notification?.title?.ifBlank { null } ?: "Bluetooth Device"
-    val statusText = notification?.text?.ifBlank { null } ?: "Connected"
+    val deviceName = notification?.title?.ifBlank { null } ?: "دستگاه بلوتوث"
+    val statusText = notification?.text?.ifBlank { null } ?: "متصل"
 
     val batteryLevel = remember(notification?.text, notification?.progress) {
         notification?.let { notif ->
@@ -116,7 +116,7 @@ fun BluetoothExpanded(
             ) {
                 Icon(
                     imageVector = connectivityLeadingIcon(notification?.category),
-                    contentDescription = "Connection",
+                    contentDescription = "اتصال",
                     tint = accent,
                     modifier = Modifier.size(24.dp)
                 )
@@ -144,7 +144,7 @@ fun BluetoothExpanded(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (settings.showBluetoothBattery && batteryLevel != null && !lost) "Connected" else statusText,
+                            text = if (settings.showBluetoothBattery && batteryLevel != null && !lost) "متصل" else statusText,
                             color = if (lost) accent else LocalIslandPalette.current.success,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -261,7 +261,7 @@ fun BluetoothExpanded(
                         ) {
                             Icon(
                                 imageVector = batteryIcon,
-                                contentDescription = "Battery Level",
+                                contentDescription = "سطح باتری",
                                 tint = batteryColor,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -284,7 +284,7 @@ fun BluetoothExpanded(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Headphones,
-                            contentDescription = "Earbuds",
+                            contentDescription = "هدفون",
                             tint = Color(settings.bluetoothColor),
                             modifier = Modifier.size(24.dp)
                         )
@@ -294,7 +294,7 @@ fun BluetoothExpanded(
         } else {
             Image(
                 painter = painterResource(id = R.drawable.ic_bluetooth_device),
-                contentDescription = "Bluetooth Device Image",
+                contentDescription = "تصویر دستگاه بلوتوث",
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(12.dp))

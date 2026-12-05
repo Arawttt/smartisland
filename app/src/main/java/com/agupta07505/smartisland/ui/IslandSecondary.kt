@@ -373,7 +373,7 @@ internal fun SecondaryBubbleContent(
             ) {
                 Icon(
                     Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight",
+                    contentDescription = "چراغ‌قوه",
                     tint = Color(0xFFFACC15),
                     modifier = Modifier.size(12.dp)
                 )

@@ -188,7 +188,7 @@ fun IslandCollapsedContent(
                     ) {
                         Icon(
                             com.agupta07505.smartisland.ui.expanded.connectivityLeadingIcon(notification?.category),
-                            contentDescription = "Connection",
+                            contentDescription = "اتصال",
                             tint = connectionAccent,
                             modifier = Modifier.size(14.dp)
                         )
@@ -204,7 +204,7 @@ fun IslandCollapsedContent(
                     ) {
                         Icon(
                             Icons.Rounded.FlashlightOn,
-                            contentDescription = "Flashlight",
+                            contentDescription = "چراغ‌قوه",
                             tint = Color(settings.flashlightColor),
                             modifier = Modifier.size(14.dp)
                         )
@@ -248,7 +248,7 @@ fun IslandCollapsedContent(
                 IslandMode.IncomingCall -> {
                     if (notification?.isCallRinging == true || notification?.isCallConnecting == true) {
                         Text(
-                            text = notification?.callStatusText?.takeIf { it.isNotBlank() } ?: "Ringing...",
+                            text = notification?.callStatusText?.takeIf { it.isNotBlank() } ?: "در حال زنگ خوردن…",
                             color = Color(settings.callColor),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -302,7 +302,7 @@ fun IslandCollapsedContent(
                 }
                 IslandMode.Flashlight -> {
                     Text(
-                        text = "ON",
+                        text = "روشن",
                         color = Color(0xFFFACC15),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -341,7 +341,7 @@ internal fun HotspotCollapsedGlyph(notification: IslandNotification?, settings: 
     ) {
         Icon(
             imageVector = Icons.Rounded.WifiTethering,
-            contentDescription = "Hotspot",
+            contentDescription = "نقطه اتصال",
             tint = hotspotColor,
             modifier = Modifier.size(15.dp)
         )
@@ -574,13 +574,13 @@ private fun LiveActivityCollapsedRight(notification: IslandNotification?, settin
         }
     }
     val etaText = remember(notification) {
-        if (notification == null) return@remember "Active"
+        if (notification == null) return@remember "فعال"
         val text = "${notification.title} ${notification.text}"
         val matcher = java.util.regex.Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text)
         if (matcher.find()) {
             "${matcher.group(1)} min"
         } else if (text.lowercase().contains("arrived")) {
-            "Arrived"
+            "رسید"
         } else {
             "Active"
         }
@@ -615,14 +615,14 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?, setting
     if (turnDirection == com.agupta07505.smartisland.util.TurnDirection.DESTINATION) {
         Icon(
             imageVector = Icons.Rounded.LocationOn,
-            contentDescription = "Destination",
+            contentDescription = "مقصد",
             tint = navColor,
             modifier = Modifier.size(18.dp)
         )
     } else {
         Icon(
             imageVector = Icons.Rounded.Navigation,
-            contentDescription = "Turn direction",
+            contentDescription = "مسیر گردش",
             tint = navColor,
             modifier = Modifier
                 .size(18.dp)
@@ -639,7 +639,7 @@ private fun NavigationCollapsedRight(notification: IslandNotification?, settings
         val text = notification.text
         val pattern = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(?:m|km|ft|mi|miles?|meters?)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
         val matcher = pattern.matcher("$title $text")
-        if (matcher.find()) matcher.group(0) else "In 200 m"
+        if (matcher.find()) matcher.group(0) else "تا 200 متر"
     }
 
     Text(
@@ -869,7 +869,7 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?, settings: Sm
     ) {
         Icon(
             imageVector = Icons.Rounded.HourglassBottom,
-            contentDescription = "Timer",
+            contentDescription = "تایمر",
             tint = timerColor,
             modifier = Modifier
                 .size(13.dp)
@@ -906,7 +906,7 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?, settings
     ) {
         Icon(
             imageVector = Icons.Rounded.AvTimer,
-            contentDescription = "Stopwatch",
+            contentDescription = "کرنومتر",
             tint = stopwatchColor,
             modifier = Modifier
                 .size(14.dp)
@@ -1161,7 +1161,7 @@ fun BluetoothCollapsedRight(
     ) {
         com.agupta07505.smartisland.ui.expanded.SlashableIcon(
             imageVector = com.agupta07505.smartisland.ui.expanded.connectivityIcon(notification?.category),
-            contentDescription = "Connection",
+            contentDescription = "اتصال",
             tint = com.agupta07505.smartisland.ui.expanded.connectivityAccent(notification?.category, settings.bluetoothColor),
             slashed = com.agupta07505.smartisland.ui.expanded.isUnpluggedWired(notification?.category),
             modifier = Modifier.size(20.dp)
@@ -1169,7 +1169,7 @@ fun BluetoothCollapsedRight(
     } else if (!settings.showBluetoothBattery || batteryLevel == null) {
         Image(
             painter = painterResource(id = com.agupta07505.smartisland.R.drawable.ic_bluetooth_device),
-            contentDescription = "Bluetooth Device",
+            contentDescription = "دستگاه بلوتوث",
             modifier = Modifier
                 .size(20.dp)
                 .clip(CircleShape)
@@ -1209,7 +1209,7 @@ fun BluetoothCollapsedRight(
                     }
                     Icon(
                         imageVector = batteryIcon,
-                        contentDescription = "Battery",
+                        contentDescription = "باتری",
                         tint = batteryColor,
                         modifier = Modifier.size(13.dp)
                     )
@@ -1230,7 +1230,7 @@ fun BluetoothCollapsedRight(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
-                        contentDescription = "Earbuds",
+                        contentDescription = "هدفون",
                         tint = Color(settings.bluetoothColor),
                         modifier = Modifier.size(13.dp)
                     )

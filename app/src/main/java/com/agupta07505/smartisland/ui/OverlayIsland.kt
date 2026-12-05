@@ -103,7 +103,7 @@ fun OverlayIsland(
                 if (notif.mode == com.agupta07505.smartisland.model.IslandMode.Notification) {
                     notif.copy(
                         title = notif.appName,
-                        text = "Contents hidden",
+                        text = "محتوا پنهان است",
                         actionIntents = emptyList(),
                         media = emptyList()
                     )

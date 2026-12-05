@@ -256,7 +256,7 @@ fun AppShortcutsSection(
                                 if (enabled && !usageAccess) {
                                     context.safeStartActivity(
                                         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                        "Cannot open Usage access settings on this device."
+                                        "نمی‌توان تنظیمات دسترسی به اطلاعات استفاده را در این دستگاه باز کرد."
                                     )
                                 }
                                 scope.launch { repository.setShowRecentApps(enabled) }
@@ -269,13 +269,13 @@ fun AppShortcutsSection(
                             onClick = {
                                 context.safeStartActivity(
                                     Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                    "Cannot open Usage access settings on this device."
+                                    "نمی‌توان تنظیمات دسترسی به اطلاعات استفاده را در این دستگاه باز کرد."
                                 )
                             },
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Grant Usage Access Permission", fontWeight = FontWeight.SemiBold)
+                            Text("اعطای دسترسی به اطلاعات استفاده", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -303,7 +303,7 @@ fun AppShortcutsSection(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Up to 8 slots on your island pill. Drag one app onto another in the island to make a folder of up to 4.",
+                            text = "تا ۸ جایگاه روی جزیره شما. یک برنامه را روی برنامه دیگر در جزیره بکشید تا پوشه‌ای تا ۴ برنامه بسازید.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -355,13 +355,13 @@ fun AppShortcutsSection(
                                 )
                             }
                             Text(
-                                text = "No Apps Pinned Yet",
+                                text = "هنوز برنامه‌ای سنجاق نشده",
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Tap here to select apps to pin to your island launcher.",
+                                text = "برای انتخاب برنامه‌ها جهت سنجاق روی لانچر جزیره، اینجا را بزنید.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -482,7 +482,7 @@ fun AppShortcutsSection(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Remove ${app.label}",
+                                        contentDescription = "حذف ${app.label}",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -493,7 +493,7 @@ fun AppShortcutsSection(
                                 if (dragOrder.size > 1) {
                                     Icon(
                                         imageVector = Icons.Rounded.DragHandle,
-                                        contentDescription = "Reorder ${app.label}",
+                                        contentDescription = "جابه‌جایی ${app.label}",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .size(28.dp)
@@ -592,14 +592,14 @@ fun AppShortcutsSection(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Close,
-                                                contentDescription = "Remove ${member.label}",
+                                                contentDescription = "حذف ${member.label}",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
                                         Icon(
                                             imageVector = Icons.Rounded.DragHandle,
-                                            contentDescription = "Reorder ${member.label}",
+                                            contentDescription = "جابه‌جایی ${member.label}",
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .size(24.dp)
@@ -672,7 +672,7 @@ fun AppShortcutsSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (pinnedApps.size < 8) "Select / Add Pinned Apps" else "Manage Pinned Apps",
+                        text = if (pinnedApps.size < 8) "انتخاب / افزودن برنامه‌های سنجاق‌شده" else "مدیریت برنامه‌های سنجاق‌شده",
                         fontWeight = FontWeight.SemiBold
                     )
                 }

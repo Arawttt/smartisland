@@ -268,7 +268,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = if (paused) "Resume widget switching" else "Pause widget switching",
+            contentDescription = if (paused) "ادامه چرخش ویجت‌ها" else "مکث چرخش ویجت‌ها",
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
@@ -363,7 +363,7 @@ private fun DateIslandBody(frame: IdleWidgetFrame) {
                     )
                 }
                 Text(
-                    text = "in " + WidgetIslandContent.durationText(at - frame.data.nowMs),
+                    text = "در " + WidgetIslandContent.durationText(at - frame.data.nowMs),
                     color = SOFT_WHITE,
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -480,7 +480,7 @@ private fun WindIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = listOfNotNull("Wind", direction).joinToString(" \u00B7 "),
+                text = listOfNotNull("باد", direction).joinToString(" \u00B7 "),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1
@@ -492,7 +492,7 @@ private fun WindIslandBody(frame: IdleWidgetFrame) {
 @Composable
 private fun BatteryIslandBody(frame: IdleWidgetFrame, metric: String) {
     val data = frame.data
-    val toFull = if (data.chargeTimeRemainingMs > 0L) WidgetIslandContent.durationText(data.chargeTimeRemainingMs) + " to full" else null
+    val toFull = if (data.chargeTimeRemainingMs > 0L) WidgetIslandContent.durationText(data.chargeTimeRemainingMs) + " تا پر شدن" else null
     val power = if (metric == WidgetIslandContent.BATTERY_VOLT) {
         data.batteryVoltageMv.takeIf { it > 0 }?.let { WidgetIslandContent.voltsText(it) }
     } else {
@@ -560,7 +560,7 @@ private fun AlarmIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = "in " + WidgetIslandContent.durationText(at - data.nowMs),
+                text = "در " + WidgetIslandContent.durationText(at - data.nowMs),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1,
@@ -659,7 +659,7 @@ private fun NotificationsIslandBody(frame: IdleWidgetFrame) {
         }
         if (rows.moreApps > 0) {
             Text(
-                text = "+${rows.moreNotifications} more",
+                text = "+${rows.moreNotifications} مورد دیگر",
                 color = SOFT_WHITE,
                 fontSize = 10.sp,
                 maxLines = 1,

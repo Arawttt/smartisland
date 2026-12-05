@@ -77,7 +77,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     val historyScreen = str(R.string.card_notification_history_title)
     val backupScreen = str(R.string.card_backup_restore_title)
     val permScreen = str(R.string.card_permissions_setup_title)
-    val diagScreen = "Diagnostic log"
+    val diagScreen = "گزارش تشخیصی"
     val aboutScreen = str(R.string.card_about_title)
 
     val out = ArrayList<SettingsSearchEntry>(96)
@@ -515,14 +515,14 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
 
     add(
-        "faceid.screen", "Face ID settings", detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
-        "Animation style, fingerprint animation and App Face ID",
+        "faceid.screen", "تنظیمات Face ID", detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
+        "سبک انیمیشن، انیمیشن اثر انگشت و Face ID برنامه",
         listOf("face id", "face unlock", "animation", "style", "expanded", "mix", "cutout", "app lock", "app face id", "scan", "fingerprint")
     )
 
     add(
         "diag.screen", diagScreen, detail(FeatureDetailSection.Diagnostics), diagScreen, Icons.Rounded.BugReport,
-        "Record what the island does, to find problems",
+        "ثبت کارهای جزیره برای یافتن مشکل‌ها",
         listOf("log", "debug", "bug", "report", "export", "record", "crash", "developer", "trace")
     )
 

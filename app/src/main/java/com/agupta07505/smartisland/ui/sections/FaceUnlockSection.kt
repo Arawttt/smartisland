@@ -72,7 +72,7 @@ fun FaceUnlockSection(
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
                 }.getOrDefault(false)
             }
-            Toast.makeText(context, if (ok) "Capture saved" else "Saving failed", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, if (ok) "داده ثبت شد" else "ذخیره ناموفق بود", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -85,21 +85,21 @@ fun FaceUnlockSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Face ID unlock",
+                text = "باز کردن با Face ID",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "What plays the tick after the scan. \"Face unlock only\" reads the system log through Shizuku and needs the " +
-                    "phone's face-unlock success line plus the unlock itself. Without Shizuku only \"Any unlock\" works.",
+                text = "چه چیزی بعد از اسکن تیک می‌زند. «فقط باز کردن با چهره» گزارش سیستم را از طریق Shizuku می‌خواند و به " +
+                    "خط موفقیت باز کردن چهره در گوشی به‌همراه خود باز شدن نیاز دارد. بدون Shizuku فقط «هر باز کردنی» کار می‌کند.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = lastUnlock?.let {
-                    "Last unlock seen in the log: ${it.type.label}, " +
+                    "آخرین باز کردن دیده‌شده در گزارش: ${it.type.label}, " +
                         java.text.DateFormat.getTimeInstance().format(java.util.Date(it.atMillis))
-                } ?: "Last unlock seen in the log: none yet (needs Shizuku and the Face ID event on).",
+                } ?: "آخرین باز کردن دیده‌شده در گزارش: هیچ‌کدام (به Shizuku و روشن بودن رویداد Face ID نیاز دارد).",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -107,23 +107,23 @@ fun FaceUnlockSection(
                 FilterChip(
                     selected = mode == FaceUnlockMode.FaceOnly,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.FaceOnly.id) } },
-                    label = { Text("Face unlock only") }
+                    label = { Text("فقط باز کردن با چهره") }
                 )
                 FilterChip(
                     selected = mode == FaceUnlockMode.Any,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.Any.id) } },
-                    label = { Text("Any unlock") }
+                    label = { Text("هر باز کردنی") }
                 )
             }
             Text(
-                text = "Capture face unlock log",
+                text = "ثبت گزارش باز کردن با چهره",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "1. Tap Start. 2. Lock the phone, wake it and unlock with your face (and once with a finger or PIN). " +
-                    "To record an app unlock instead, open a locked app and unlock it with your face. " +
-                    "3. Come back and tap Stop, then save the file and send it in.",
+                text = "۱. روی شروع بزنید. ۲. گوشی را قفل کنید، بیدارش کنید و با چهره بازش کنید (یک بار هم با انگشت یا پین). " +
+                    "برای ثبت باز کردن یک برنامه، یک برنامه قفل‌شده را باز کنید و با چهره بازش کنید. " +
+                    "۳. برگردید و روی توقف بزنید، سپس فایل را ذخیره و ارسال کنید.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -133,7 +133,7 @@ fun FaceUnlockSection(
                         enabled = !busy,
                         onClick = {
                             if (!ShizukuManager.hasPermission()) {
-                                status = "Shizuku is not running or not allowed for Smart Island."
+                                status = "Shizuku در حال اجرا نیست یا به DiazLand اجازه داده نشده است."
                                 return@Button
                             }
                             busy = true
@@ -145,13 +145,13 @@ fun FaceUnlockSection(
                                 if (result.isSuccess) {
                                     capturing = true
                                     captureText = null
-                                    status = "Recording. Unlock with your face now, then come back."
+                                    status = "در حال ثبت. حالا با چهره باز کنید و برگردید."
                                 } else {
-                                    status = "Could not start: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = "شروع نشد: ${result.exceptionOrNull()?.localizedMessage ?: "خطای شل"}"
                                 }
                             }
                         }
-                    ) { Text("Start") }
+                    ) { Text("شروع") }
                 } else {
                     Button(
                         enabled = !busy,
@@ -163,7 +163,7 @@ fun FaceUnlockSection(
                                 capturing = false
                                 val dump = result.getOrNull()
                                 if (dump == null) {
-                                    status = "Could not read the log: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = "خواندن گزارش ناموفق بود: ${result.exceptionOrNull()?.localizedMessage ?: "خطای شل"}"
                                     return@launch
                                 }
                                 val lines = FaceUnlockLog.extractCapture(dump)
@@ -196,12 +196,12 @@ fun FaceUnlockSection(
                                     "Unlocks: $unlockSummary."
                             }
                         }
-                    ) { Text("Stop") }
+                    ) { Text("توقف") }
                 }
                 OutlinedButton(
                     enabled = captureText != null && !capturing,
                     onClick = { saveLauncher.launch("smartisland_face_unlock_capture.txt") }
-                ) { Text("Save capture") }
+                ) { Text("ذخیره داده") }
             }
             status?.let {
                 Text(
@@ -220,17 +220,17 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
         FilterChip(
             selected = selected == "square_tick",
             onClick = { onSelect("square_tick") },
-            label = { Text("Expanded") }
+            label = { Text("بازشده") }
         )
         FilterChip(
             selected = selected != "cutout" && selected != "square_tick",
             onClick = { onSelect("square") },
-            label = { Text("Mix") }
+            label = { Text("ترکیبی") }
         )
         FilterChip(
             selected = selected == "cutout",
             onClick = { onSelect("cutout") },
-            label = { Text("Cutout") }
+            label = { Text("بریدگی") }
         )
     }
 }

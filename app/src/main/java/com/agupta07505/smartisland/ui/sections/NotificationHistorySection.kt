@@ -268,7 +268,7 @@ fun NotificationHistorySection(
                             if (selectedFilterPackage == targetApp.packageName) {
                                 selectedFilterPackage = null
                             }
-                            Toast.makeText(context, "Deleted $deleted notifications from ${targetApp.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "حذف $deleted اعلان از ${targetApp.appName}", Toast.LENGTH_SHORT).show()
                         }
                         packageToDeleteConfirm = null
                     },
@@ -381,7 +381,7 @@ fun NotificationHistorySection(
                                      color = MaterialTheme.colorScheme.onSurface
                                  )
                                  Text(
-                                     text = if (settings.enableNotificationHistory) "Logging active • On-device private" else "Disabled",
+                                     text = if (settings.enableNotificationHistory) "ثبت فعال • خصوصی روی دستگاه" else "غیرفعال",
                                      style = MaterialTheme.typography.bodySmall,
                                      color = if (settings.enableNotificationHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                  )
@@ -521,19 +521,19 @@ fun NotificationHistorySection(
                                 ) {
                                     Icon(
                                         Icons.Rounded.FilterList,
-                                        contentDescription = "Retention filter",
+                                        contentDescription = "فیلتر نگه‌داری",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         text = when (settings.notificationHistoryRetentionHours) {
-                                            24 -> "24 Hours"
-                                            72 -> "3 Days"
-                                            168 -> "7 Days"
-                                            720 -> "30 Days"
-                                            -1 -> "Forever"
-                                            else -> "3 Days"
+                                            24 -> "24 ساعت"
+                                            72 -> "3 روز"
+                                            168 -> "7 روز"
+                                            720 -> "30 روز"
+                                            -1 -> "همیشه"
+                                            else -> "3 روز"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Medium
@@ -560,7 +560,7 @@ fun NotificationHistorySection(
                                                 {
                                                     Icon(
                                                         Icons.Rounded.Check,
-                                                        contentDescription = "Selected",
+                                                        contentDescription = "انتخاب‌شده",
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(16.dp)
                                                     )
@@ -593,7 +593,7 @@ fun NotificationHistorySection(
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Icons.Rounded.Clear, contentDescription = "پاک کردن جستجو", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             },
@@ -692,7 +692,7 @@ fun NotificationHistorySection(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = "Filter: $activeAppName",
+                                        text = "فیلتر: $activeAppName",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -701,7 +701,7 @@ fun NotificationHistorySection(
                                         onClick = { selectedFilterPackage = null },
                                         modifier = Modifier.size(20.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Clear app filter", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Rounded.Close, contentDescription = "پاک کردن فیلتر برنامه", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                                     }
                                 }
                             }
@@ -715,9 +715,9 @@ fun NotificationHistorySection(
                             Text(
                                 text = if (selectedFilterPackage != null) {
                                     val activeName = appSummaries.find { it.packageName == selectedFilterPackage }?.appName ?: selectedFilterPackage
-                                    "$activeName: ${filteredEntries.size} logs"
+                                    "$activeName: ${filteredEntries.size} گزارش"
                                 } else {
-                                    "${filteredEntries.size} saved"
+                                    "${filteredEntries.size} ذخیره‌شده"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -960,7 +960,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(
                         Icons.Rounded.Delete,
-                        contentDescription = "Delete entry",
+                        contentDescription = "حذف مورد",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.size(16.dp)
                     )
@@ -991,7 +991,7 @@ private fun NotificationHistoryItemCard(
 
             if (entry.text.length > 120 || entry.title.length > 80) {
                 Text(
-                    text = if (isExpanded) "Show less" else "Show more",
+                    text = if (isExpanded) "نمایش کمتر" else "نمایش بیشتر",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
@@ -1034,7 +1034,7 @@ private fun NotificationHistoryItemCard(
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             context.startActivity(launchIntent)
                         } else {
-                            Toast.makeText(context, "App not installed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "برنامه نصب نشده است", Toast.LENGTH_SHORT).show()
                         }
                     },
                     shape = RoundedCornerShape(8.dp),
@@ -1043,7 +1043,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Launch, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Open App", fontSize = 11.sp)
+                    Text("باز کردن برنامه", fontSize = 11.sp)
                 }
 
                 OutlinedButton(
@@ -1053,9 +1053,9 @@ private fun NotificationHistoryItemCard(
                             if (entry.text.isNotBlank()) append(entry.text)
                         }
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        val clip = ClipData.newPlainText("SmartIsland Notification", fullText)
+                        val clip = ClipData.newPlainText("اعلان DiazLand", fullText)
                         clipboard?.setPrimaryClip(clip)
-                        Toast.makeText(context, "Notification text copied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "متن اعلان کپی شد", Toast.LENGTH_SHORT).show()
                     },
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -1063,7 +1063,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Copy", fontSize = 11.sp)
+                    Text("کپی", fontSize = 11.sp)
                 }
             }
         }
@@ -1110,12 +1110,12 @@ private fun AppFilterDialog(
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = "بستن", modifier = Modifier.size(18.dp))
                     }
                 }
 
                 Text(
-                    text = "Select an app to view its notifications, or choose All Apps to see all logs together.",
+                    text = "یک برنامه را برای دیدن اعلان‌هایش انتخاب کنید، یا «همه برنامه‌ها» را بزنید تا همه گزارش‌ها با هم دیده شوند.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1179,7 +1179,7 @@ private fun AppFilterDialog(
                                 if (isAllSelected) {
                                     Icon(
                                         Icons.Rounded.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = "انتخاب‌شده",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1244,7 +1244,7 @@ private fun AppFilterDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${app.count} notification${if (app.count == 1) "" else "s"}",
+                                        text = "${app.count} اعلان",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1253,7 +1253,7 @@ private fun AppFilterDialog(
                                 if (isSelected) {
                                     Icon(
                                         Icons.Rounded.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = "انتخاب‌شده",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1300,18 +1300,18 @@ private fun DeleteByAppDialog(
                     ) {
                         Icon(Icons.Rounded.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = "Delete by App",
+                            text = "حذف بر اساس برنامه",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = "بستن", modifier = Modifier.size(18.dp))
                     }
                 }
 
                 Text(
-                    text = "Select an app to filter or delete all recorded notification logs for that app.",
+                    text = "یک برنامه را انتخاب کنید تا گزارش‌های اعلان ثبت‌شده آن برنامه را فیلتر یا حذف کنید.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1371,7 +1371,7 @@ private fun DeleteByAppDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${app.count} notification${if (app.count == 1) "" else "s"}",
+                                        text = "${app.count} اعلان",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1383,7 +1383,7 @@ private fun DeleteByAppDialog(
                                 ) {
                                     Icon(
                                         Icons.Rounded.Delete,
-                                        contentDescription = "Delete all from ${app.appName}",
+                                        contentDescription = "حذف همه از ${app.appName}",
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1436,7 +1436,7 @@ private fun NotificationDetailDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        text = "Message Inspection Details",
+                        text = "جزئیات بررسی پیام",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1452,26 +1452,26 @@ private fun NotificationDetailDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    DetailFieldItem(label = "Application", value = "${entry.appName} (${entry.packageName})")
+                    DetailFieldItem(label = "برنامه", value = "${entry.appName} (${entry.packageName})")
                     if (entry.title.isNotBlank()) {
-                        DetailFieldItem(label = "Title", value = entry.title)
+                        DetailFieldItem(label = "عنوان", value = entry.title)
                     }
                     if (entry.text.isNotBlank()) {
-                        DetailFieldItem(label = "Text Content", value = entry.text)
+                        DetailFieldItem(label = "محتوای متن", value = entry.text)
                     }
                     if (!entry.subText.isNullOrBlank()) {
-                        DetailFieldItem(label = "SubText", value = entry.subText)
+                        DetailFieldItem(label = "زیرمتن", value = entry.subText)
                     }
-                    DetailFieldItem(label = "Received Time", value = fullDateFormatted)
+                    DetailFieldItem(label = "زمان دریافت", value = fullDateFormatted)
                     if (!entry.category.isNullOrBlank()) {
-                        DetailFieldItem(label = "Category", value = entry.category)
+                        DetailFieldItem(label = "دسته", value = entry.category)
                     }
                     if (!entry.channelId.isNullOrBlank()) {
-                        DetailFieldItem(label = "Channel ID", value = entry.channelId)
+                        DetailFieldItem(label = "شناسه کانال", value = entry.channelId)
                     }
-                    DetailFieldItem(label = "Island Mode", value = entry.mode)
+                    DetailFieldItem(label = "حالت جزیره", value = entry.mode)
                     if (entry.actionTitles.isNotEmpty()) {
-                        DetailFieldItem(label = "Action Buttons", value = entry.actionTitles.joinToString(", "))
+                        DetailFieldItem(label = "دکمه‌های عملیات", value = entry.actionTitles.joinToString(", "))
                     }
                 }
 
@@ -1492,14 +1492,14 @@ private fun NotificationDetailDialog(
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Delete Log")
+                            Text("حذف گزارش")
                         }
 
                         Button(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Text("Close")
+                            Text("بستن")
                         }
                     }
 
@@ -1510,7 +1510,7 @@ private fun NotificationDetailDialog(
                     ) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete All from ${entry.appName}", fontSize = 12.sp)
+                        Text("حذف همه از ${entry.appName}", fontSize = 12.sp)
                     }
                 }
             }

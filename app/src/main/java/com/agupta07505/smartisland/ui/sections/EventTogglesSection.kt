@@ -180,7 +180,7 @@ fun EventTogglesSection(
             CollapsibleCard(
                 title = group,
                 stateKey = "events_${if (landscape) "land" else "port"}_$group",
-                summary = "$onCount of ${events.size} on",
+                summary = "$onCount از ${events.size} روشن",
                 icon = iconFor(events.first()),
                 initiallyExpanded = groupIndex == 0,
                 searchKeyPrefix = "event.$group.",
@@ -259,17 +259,17 @@ fun EventTogglesSection(
                         val needsLocation = event == IslandEvent.WIFI && !locationGranted
                         val needsLocationSwitch = event == IslandEvent.WIFI && locationGranted && !locationOn
                         val note = when {
-                            needsLocation -> "Wi-Fi: grant location permission to show the network name"
-                            needsLocationSwitch -> "Wi-Fi: turn on location services to show the network name"
-                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> "VPN: location needs network checks turned on"
+                            needsLocation -> "Wi-Fi: برای نمایش نام شبکه مجوز موقعیت را بدهید"
+                            needsLocationSwitch -> "Wi-Fi: برای نمایش نام شبکه سرویس موقعیت را روشن کنید"
+                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> "VPN: موقعیت به روشن بودن بررسی شبکه نیاز دارد"
                             else -> null
                         }
                         if (note != null) {
                             EventNote(
                                 text = note,
                                 actionLabel = when {
-                                    needsLocation -> "Grant"
-                                    needsLocationSwitch -> "Turn on"
+                                    needsLocation -> "اعطا"
+                                    needsLocationSwitch -> "روشن کردن"
                                     else -> null
                                 },
                                 onAction = {
@@ -363,7 +363,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title settings",
+                    contentDescription = "تنظیمات $title",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )

@@ -113,6 +113,6 @@ object HotspotUtil {
             if (launched) return
         }
 
-        Toast.makeText(context, "Opening Hotspot settings...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "در حال باز کردن تنظیمات هات‌اسپات…", Toast.LENGTH_SHORT).show()
     }
 }

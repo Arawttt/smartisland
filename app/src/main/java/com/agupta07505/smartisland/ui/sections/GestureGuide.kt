@@ -69,7 +69,7 @@ private data class GestureGroup(val title: String, val note: String?, val lines:
 
 @Composable
 private fun actionText(id: String, default: SwipeAction, enabled: Boolean): String =
-    if (!enabled) "Off (switched off above)" else getSwipeActionTitle(SwipeAction.fromId(id, default))
+    if (!enabled) "خاموش (بالا خاموش شده)" else getSwipeActionTitle(SwipeAction.fromId(id, default))
 
 @Composable
 private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
@@ -78,127 +78,127 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
     val longPress = SwipeAction.fromId(settings.longPressAction, SwipeAction.TogglePill)
     val longPressTitle = getSwipeActionTitle(longPress)
     val longPressText = if (settings.enableAppShortcuts) {
-        "On a glyph: opens your quick-launch apps (see Quick-launch window below). In the middle band: $longPressTitle. " +
-            "If the middle band is clear of the camera hole, a long press anywhere on the pill opens the apps. In landscape the pill always opens them."
+        "روی یک نشان: برنامه‌های اجرای سریع شما را باز می‌کند (پنجره اجرای سریع را در پایین ببینید). در نوار میانی: $longPressTitle. " +
+            "اگر نوار میانی از بریدگی دوربین خالی باشد، نگه‌داشتن در هر جای جزیره برنامه‌ها را باز می‌کند. در حالت افقی جزیره همیشه آن‌ها را باز می‌کند."
     } else {
-        "$longPressTitle, anywhere on the pill."
+        "$longPressTitle، در هر جای جزیره."
     }
     return listOf(
         GestureGroup(
-            title = "Collapsed island (the pill)",
-            note = "Three touch areas: the glyph on the left, the glyph-free middle band over the camera spot, and the glyph or value on the right. Swipes follow your finger. Pull back before letting go to cancel.",
+            title = "جزیره بسته (قرص)",
+            note = "سه ناحیه لمسی: نشان سمت چپ، نوار میانی بدون نشان روی محل دوربین، و نشان یا مقدار سمت راست. سوایپ‌ها از انگشت شما پیروی می‌کنند. پیش از رها کردن، به عقب بکشید تا لغو شود.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap a glyph (left or right)", "Expands that event. On an auto-hidden pill it brings the pill back."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی یک نشان (چپ یا راست)", "آن رویداد را باز می‌کند. روی جزیره خودمخفی، جزیره را برمی‌گرداند."),
                 GestureLine(
-                    Icons.Rounded.TouchApp, "Tap the middle band",
-                    "Portrait, with cards on the island: puts every card away at once (the close with its first step skipped). " +
-                        "With only an idle widget or nothing on the pill: brings back cards the idle timeout put away, when there are any. " +
-                        "Landscape: the pill is not over the camera, so the whole pill expands."
+                    Icons.Rounded.TouchApp, "ضربه روی نوار میانی",
+                    "عمودی، با کارت‌هایی روی جزیره: همه کارت‌ها را یک‌جا کنار می‌گذارد (بستن با رد شدن از اولین مرحله). " +
+                        "وقتی فقط یک ویجت بیکار یا چیزی روی جزیره نیست: کارت‌هایی که مهلت بیکاری کنار گذاشته را برمی‌گرداند، اگر وجود داشته باشند. " +
+                        "افقی: جزیره روی دوربین نیست، پس کل جزیره باز می‌شود."
                 ),
-                GestureLine(Icons.Rounded.Swipe, "Swipe left", actionText(settings.pillSwipeLeftAction, SwipeAction.PreviousNotification, pill)),
-                GestureLine(Icons.Rounded.Swipe, "Swipe right", actionText(settings.pillSwipeRightAction, SwipeAction.NextNotification, pill)),
-                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up", actionText(settings.pillSwipeUpAction, SwipeAction.DismissCurrent, pill)),
-                GestureLine(Icons.Rounded.ArrowDownward, "Swipe down", "Expands the island (fixed, cannot be changed)."),
-                GestureLine(Icons.Rounded.TouchApp, "Long press", longPressText),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ چپ", actionText(settings.pillSwipeLeftAction, SwipeAction.PreviousNotification, pill)),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ راست", actionText(settings.pillSwipeRightAction, SwipeAction.NextNotification, pill)),
+                GestureLine(Icons.Rounded.ArrowUpward, "سوایپ بالا", actionText(settings.pillSwipeUpAction, SwipeAction.DismissCurrent, pill)),
+                GestureLine(Icons.Rounded.ArrowDownward, "سوایپ پایین", "جزیره را باز می‌کند (ثابت، قابل تغییر نیست)."),
+                GestureLine(Icons.Rounded.TouchApp, "نگه‌داشتن", longPressText),
             )
         ),
         GestureGroup(
-            title = "Camera hole",
-            note = "Where the pill's middle band does not reach the real camera hole, the hole sits outside the pill and gets its own touch target (at least finger-sized). If the band covers the hole, the band rules above apply. Notch mode counts as covering: the pill is the notch.",
+            title = "بریدگی دوربین",
+            note = "جایی که نوار میانی جزیره به بریدگی واقعی دوربین نمی‌رسد، بریدگی بیرون جزیره می‌نشیند و ناحیه لمسی خودش را دارد (دست‌کم به اندازه انگشت). اگر نوار بریدگی را بپوشاند، قواعد نوار بالا اعمال می‌شود. حالت بریدگی بالای صفحه هم پوشاندن حساب می‌شود: جزیره همان بریدگی است.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the camera hole", "Nothing. Only a long press is handled there, so a stray tap on the hole never expands or closes anything."),
-                GestureLine(Icons.Rounded.TouchApp, "Long press the camera hole", "$longPressTitle. It never opens the quick-launch apps; that is the pill's own long press."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap or hold the middle band (hole covered)", "Same as the middle band above: tap puts the cards away, long press runs $longPressTitle, and the glyphs on either side open the apps."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی بریدگی دوربین", "هیچ. فقط نگه‌داشتن آنجا مدیریت می‌شود، پس ضربه سرگردان روی بریدگی هرگز چیزی را باز یا بسته نمی‌کند."),
+                GestureLine(Icons.Rounded.TouchApp, "نگه‌داشتن بریدگی دوربین", "$longPressTitle. هرگز برنامه‌های اجرای سریع را باز نمی‌کند؛ آن مخصوص نگه‌داشتن خود جزیره است."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه یا نگه‌داشتن نوار میانی (بریدگی پوشیده)", "مثل نوار میانی بالا: ضربه کارت‌ها را کنار می‌گذارد، نگه‌داشتن $longPressTitle را اجرا می‌کند، و نشان‌های دو طرف برنامه‌ها را باز می‌کنند."),
             )
         ),
         GestureGroup(
-            title = "Second and third pill",
-            note = "The smaller pills beside the main one that show other events. Expanded, the second pill sits on the camera spot.",
+            title = "جزیره دوم و سوم",
+            note = "جزیره‌های کوچک‌تر کنار جزیره اصلی که رویدادهای دیگر را نشان می‌دهند. در حالت باز، جزیره دوم روی محل دوربین می‌نشیند.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the second pill", "Brings that event to the main pill and expands the island if it was collapsed."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the second pill, expanded, card has siblings", "It shows three lines and opens the list of that app's other cards. A second tap closes the list."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the third pill", "Switches to that event, and expands the island if it was collapsed."),
-                GestureLine(Icons.Rounded.TouchApp, "Landscape: the pill beside an open card", "Tap swaps to the other stored card. It takes the pill swipes and the long press just like the main pill."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی جزیره دوم", "آن رویداد را به جزیره اصلی می‌آورد و اگر جزیره بسته بود بازش می‌کند."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی جزیره دوم، در حالت باز، وقتی کارت خواهر دارد", "سه خط را نشان می‌دهد و فهرست کارت‌های دیگر آن برنامه را باز می‌کند. ضربه دوم فهرست را می‌بندد."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی جزیره سوم", "به آن رویداد سوئیچ می‌کند و اگر جزیره بسته بود بازش می‌کند."),
+                GestureLine(Icons.Rounded.TouchApp, "افقی: جزیره کنار کارت باز", "ضربه به کارت ذخیره‌شده دیگر سوئیچ می‌کند. سوایپ‌ها و نگه‌داشتن را مثل جزیره اصلی می‌پذیرد."),
             )
         ),
         GestureGroup(
-            title = "Idle circle",
-            note = "The small circle that stays when there are no cards, mostly seen in landscape. Portrait has no separate circle: the middle band of the pill does its job.",
+            title = "دایره بیکار",
+            note = "دایره کوچکی که وقتی کارتی نیست می‌ماند، بیشتر در حالت افقی دیده می‌شود. در حالت عمودی دایره جداگانه‌ای نیست: نوار میانی جزیره کار آن را انجام می‌دهد.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap", "Brings back cards that the idle timeout put away. Landscape, while a card is on the island, the circle stays as a small control: one tap puts every card away at once and the circle swells, then settles."),
-                GestureLine(Icons.Rounded.TouchApp, "Long press", "$longPressTitle (hides or shows the pill by default). It never opens the quick-launch apps."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه", "کارت‌هایی را که مهلت بیکاری کنار گذاشته بود برمی‌گرداند. در حالت افقی، وقتی کارتی روی جزیره است، دایره به‌عنوان یک کنترل کوچک می‌ماند: یک ضربه همه کارت‌ها را یک‌جا کنار می‌گذارد، دایره باد می‌کند و سپس فرو می‌نشیند."),
+                GestureLine(Icons.Rounded.TouchApp, "نگه‌داشتن", "$longPressTitle (به‌طور پیش‌فرض جزیره را پنهان یا نمایان می‌کند). هرگز برنامه‌های اجرای سریع را باز نمی‌کند."),
             )
         ),
         GestureGroup(
-            title = "Idle widgets (clock, weather and the rest)",
-            note = "Shown on the pill when no card is.",
+            title = "ویجت‌های بیکار (ساعت، آب‌وهوا و بقیه)",
+            note = "وقتی کارتی نیست، روی جزیره نمایش داده می‌شود.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the glyph or the value", "Grows the pill into the small widget island. Tap again to close it."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the middle band", "Brings back the stored cards, when there are any; otherwise nothing."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap outside the widget island", "Closes it. Taps on the island itself stay on it."),
-                GestureLine(Icons.Rounded.Swipe, "Swipe the widget pill", "Works even when the pill swipe actions are switched off. The small round circle keeps its own behaviour."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی نشان یا مقدار", "جزیره را به جزیره کوچک ویجت بزرگ می‌کند. برای بستن دوباره ضربه بزنید."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی نوار میانی", "کارت‌های ذخیره‌شده را برمی‌گرداند، اگر وجود داشته باشند؛ وگرنه هیچ."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه بیرون جزیره ویجت", "آن را می‌بندد. ضربه‌ها روی خود جزیره روی آن می‌مانند."),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ جزیره ویجت", "حتی وقتی سوایپ‌های جزیره خاموش باشند کار می‌کند. دایره گرد کوچک رفتار خودش را حفظ می‌کند."),
             )
         ),
         GestureGroup(
-            title = "Hidden pill",
-            note = "After a long press hides it, or when Auto-hide has tucked it away. Its spot stays touchable.",
+            title = "جزیره پنهان",
+            note = "پس از آن‌که نگه‌داشتن پنهانش می‌کند، یا وقتی پنهان‌سازی خودکار آن را کنار گذاشته. جای آن قابل لمس می‌ماند.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap its spot", "Auto-hidden: brings the pill back. Idle with cards put away: brings them back. Cards on the island: expands."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی جای آن", "خودمخفی: جزیره را برمی‌گرداند. بیکار با کارت‌های کنارگذاشته: آن‌ها را برمی‌گرداند. کارت روی جزیره: باز می‌شود."),
             )
         ),
         GestureGroup(
-            title = "Expanded card",
-            note = "Touch anywhere on the open card.",
+            title = "کارت بازشده",
+            note = "هر جای کارت باز را لمس کنید.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the card", "Opens the app the card came from."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the middle of the top edge", "Portrait: that is the camera spot. It closes the island with the second pill's merge, then puts the cards away. A long press there runs $longPressTitle. The glyphs on either side keep switching cards."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap outside the card", "Closes things in order: an open picture first, then an open sibling list, then the island collapses back into the pill."),
-                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up", actionText(settings.swipeUpAction, SwipeAction.DismissCurrent, card) + ". Inside a card with several steps it goes back one step first."),
-                GestureLine(Icons.Rounded.DeleteSweep, "Hold, then swipe up", actionText(settings.swipeHoldUpAction, SwipeAction.DismissAll, card) + ". Hold about 300 ms until you feel the pulse, then swipe."),
-                GestureLine(Icons.Rounded.ArrowDownward, "Swipe down", "Opens expandable text, a picture or a sticker when the card has one; otherwise nothing (fixed)."),
-                GestureLine(Icons.Rounded.Swipe, "Swipe left", actionText(settings.swipeLeftAction, SwipeAction.None, card)),
-                GestureLine(Icons.Rounded.Swipe, "Swipe right", actionText(settings.swipeRightAction, SwipeAction.None, card)),
-                GestureLine(Icons.Rounded.ArrowDownward, "Pull the handle", "The handle at the card's bottom edge opens the floating window with a longer, calmer pull (when Floating window is on)."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی کارت", "برنامه‌ای که کارت از آن آمده را باز می‌کند."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی میانه لبه بالا", "عمودی: آنجا محل دوربین است. جزیره را با ادغام جزیره دوم می‌بندد، سپس کارت‌ها را کنار می‌گذارد. نگه‌داشتن آنجا $longPressTitle را اجرا می‌کند. نشان‌های دو طرف همچنان کارت‌ها را عوض می‌کنند."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه بیرون کارت", "چیزها را به ترتیب می‌بندد: ابتدا تصویر باز، سپس فهرست خواهر باز، و بعد جزیره به حالت قرص جمع می‌شود."),
+                GestureLine(Icons.Rounded.ArrowUpward, "سوایپ بالا", actionText(settings.swipeUpAction, SwipeAction.DismissCurrent, card) + ". داخل کارتی با چند مرحله، ابتدا یک مرحله عقب می‌رود."),
+                GestureLine(Icons.Rounded.DeleteSweep, "نگه‌داشتن، سپس سوایپ بالا", actionText(settings.swipeHoldUpAction, SwipeAction.DismissAll, card) + ". حدود ۳۰۰ میلی‌ثانیه نگه دارید تا پالس را حس کنید، سپس سوایپ کنید."),
+                GestureLine(Icons.Rounded.ArrowDownward, "سوایپ پایین", "متن بازشو، تصویر یا استیکر را وقتی کارت دارد باز می‌کند؛ وگرنه هیچ (ثابت)."),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ چپ", actionText(settings.swipeLeftAction, SwipeAction.None, card)),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ راست", actionText(settings.swipeRightAction, SwipeAction.None, card)),
+                GestureLine(Icons.Rounded.ArrowDownward, "کشیدن دستگیره", "دستگیره لبه پایین کارت با کشیدن طولانی‌تر و آرام‌تر پنجره شناور را باز می‌کند (وقتی پنجره شناور روشن باشد)."),
             )
         ),
         GestureGroup(
-            title = "Card steps: long text, pictures, stickers",
-            note = "Step by step: text, preview (last text and last picture), reader (all text and thumbnails), then the picture. Stickers have no steps. In these steps the normal swipe actions are off.",
+            title = "مراحل کارت: متن بلند، تصاویر، استیکرها",
+            note = "مرحله به مرحله: متن، پیش‌نمایش (آخرین متن و آخرین تصویر)، خواننده (همه متن و بندانگشتی‌ها)، سپس تصویر. استیکرها مرحله ندارند. در این مراحل سوایپ‌های عادی خاموش‌اند.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the arrow", "Opens the next step. The arrow beside a thumbnail opens that picture at full size."),
-                GestureLine(Icons.Rounded.ArrowDownward, "Swipe down", "One step deeper. The island follows your finger and finishes the step when you pass the halfway point."),
-                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up", "One step back, and it never dismisses the card. The island stays in place."),
-                GestureLine(Icons.Rounded.Swipe, "Swipe left or right", "Nothing, and not mistaken for a tap either."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap a picture in the picker", "Opens it. With two or more pictures the picker's own taps stay with it; the card's tap does not open the app there."),
-                GestureLine(Icons.Rounded.ArrowUpward, "Scroll the reader text", "A drag the text consumes is its own and fires nothing else. Stopping a flinging reader with a touch is never a tap."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی فلش", "مرحله بعد را باز می‌کند. فلش کنار بندانگشتی آن تصویر را در اندازه کامل باز می‌کند."),
+                GestureLine(Icons.Rounded.ArrowDownward, "سوایپ پایین", "یک مرحله عمیق‌تر. جزیره از انگشت شما پیروی می‌کند و وقتی از نیمه گذشتید مرحله را تمام می‌کند."),
+                GestureLine(Icons.Rounded.ArrowUpward, "سوایپ بالا", "یک مرحله عقب، و هرگز کارت را رد نمی‌کند. جزیره سر جایش می‌ماند."),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ چپ یا راست", "هیچ، و به‌جای ضربه هم اشتباه گرفته نمی‌شود."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی یک تصویر در انتخابگر", "آن را باز می‌کند. با دو تصویر یا بیشتر، ضربه‌های خود انتخابگر پیش خودش می‌مانند؛ ضربه کارت آنجا برنامه را باز نمی‌کند."),
+                GestureLine(Icons.Rounded.ArrowUpward, "اسکرول متن خواننده", "کشیدنی که متن مصرف می‌کند مال خودش است و چیز دیگری را فعال نمی‌کند. متوقف کردن خواننده در حال پرتاب با یک لمس هرگز ضربه حساب نمی‌شود."),
             )
         ),
         GestureGroup(
-            title = "Sibling list (cards from the same app)",
-            note = "Opened by the second pill while the card has siblings.",
+            title = "فهرست خواهر (کارت‌های همان برنامه)",
+            note = "با جزیره دوم باز می‌شود وقتی کارت خواهر دارد.",
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap a row", "Shows that card."),
-                GestureLine(Icons.Rounded.Swipe, "Drag on the rows", "Scrolls the list. A drag that starts on its header is an island swipe."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the second pill again, or outside", "Closes the list."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی یک ردیف", "آن کارت را نشان می‌دهد."),
+                GestureLine(Icons.Rounded.Swipe, "کشیدن روی ردیف‌ها", "فهرست را اسکرول می‌کند. کشیدنی که روی سرصفحه آن شروع شود سوایپ جزیره است."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه دوباره روی جزیره دوم، یا بیرون", "فهرست را می‌بندد."),
             )
         ),
         GestureGroup(
-            title = "Quick-launch window",
-            note = "Opened by the long press above (App Shortcuts must be on). With no cards on the island, any drag in it belongs to the window.",
+            title = "پنجره اجرای سریع",
+            note = "با نگه‌داشتن بالا باز می‌شود (میان‌برهای برنامه باید روشن باشد). وقتی کارتی روی جزیره نیست، هر کشیدنی در آن متعلق به پنجره است.",
             lines = listOf(
-                GestureLine(Icons.Rounded.ArrowUpward, "Swipe up or down", "Switches between your apps and the Utilities page, and loops."),
-                GestureLine(Icons.Rounded.Swipe, "Swipe left or right", "Switches between Apps and Recents (when Recents is on)."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap an app", "Opens it full screen."),
-                GestureLine(Icons.Rounded.TouchApp, "Long press an app", "App info, Floating window or Split screen. Keep dragging to move it or drop it on another app to make a folder."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap outside", "Closes the window."),
+                GestureLine(Icons.Rounded.ArrowUpward, "سوایپ بالا یا پایین", "بین برنامه‌ها و صفحه ابزارها سوئیچ می‌کند و حلقه می‌زند."),
+                GestureLine(Icons.Rounded.Swipe, "سوایپ چپ یا راست", "بین برنامه‌ها و اخیرها سوئیچ می‌کند (وقتی اخیرها روشن باشد)."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی یک برنامه", "آن را تمام‌صفحه باز می‌کند."),
+                GestureLine(Icons.Rounded.TouchApp, "نگه‌داشتن یک برنامه", "اطلاعات برنامه، پنجره شناور یا صفحه تقسیم. برای جابه‌جایی به کشیدن ادامه دهید یا آن را روی برنامه دیگری رها کنید تا پوشه بسازید."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه بیرون", "پنجره را می‌بندد."),
             )
         ),
         GestureGroup(
-            title = "Utilities page",
+            title = "صفحه ابزارها",
             note = null,
             lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap a tile", "Runs it: flashlight, Wi-Fi, timer, stopwatch and the rest. The timer asks for a length first."),
-                GestureLine(Icons.Rounded.ArrowUpward, "Swipe on a scrolling widget's edge", "A widget that scrolls up and down keeps its own swipes, so use the thin strip on its left or right edge to go back to the apps page."),
+                GestureLine(Icons.Rounded.TouchApp, "ضربه روی یک کاشی", "آن را اجرا می‌کند: چراغ‌قوه، Wi-Fi، تایمر، کرنومتر و بقیه. تایمر ابتدا یک مدت می‌پرسد."),
+                GestureLine(Icons.Rounded.ArrowUpward, "سوایپ روی لبه ویجت اسکرول‌شونده", "ویجتی که بالا و پایین اسکرول می‌شود سوایپ‌های خودش را حفظ می‌کند، پس برای بازگشت به صفحه برنامه‌ها از نوار باریک لبه چپ یا راست آن استفاده کنید."),
             )
         ),
     )
@@ -219,9 +219,9 @@ fun GestureReferenceCard(settings: SmartIslandSettings) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBadge(Icons.Rounded.Gesture, size = 36)
                 Column {
-                    Text("All gestures", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("همه حرکات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        "What every touch does right now. Change the actions in the cards above.",
+                        "هر لمس همین حالا چه می‌کند. عمل‌ها را در کارت‌های بالا تغییر دهید.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -273,76 +273,76 @@ private fun tourSteps(settings: SmartIslandSettings): List<TourStep> {
     val cardHold = getSwipeActionTitle(SwipeAction.fromId(settings.swipeHoldUpAction, SwipeAction.DismissAll))
     return listOf(
         TourStep(
-            Icons.Rounded.Gesture, "Meet your island",
+            Icons.Rounded.Gesture, "با جزیره خود آشنا شوید",
             listOf(
-                "Smart Island sits around your camera cutout and shows what is happening: calls, music, timers, charging, downloads and notifications.",
-                "It starts small, as the pill. Everything else opens from it with a touch.",
-                "It needs a few permissions to work. The Permissions screen in the app walks you through them."
+                "DiazLand دور بریدگی دوربین گوشی شما می‌نشیند و نشان می‌دهد چه خبر است: تماس‌ها، موسیقی، تایمرها، شارژ، دانلودها و اعلان‌ها.",
+                "کوچک شروع می‌شود، به‌شکل قرص. بقیه چیزها با یک لمس از آن باز می‌شوند.",
+                "برای کار کردن به چند مجوز نیاز دارد. صفحه مجوزها در برنامه شما را از آن‌ها عبور می‌دهد."
             ),
-            "No cards yet? Play some music or start a timer and the pill will show it."
+            "هنوز کارتی نیست؟ موسیقی پخش کنید یا تایمری شروع کنید تا جزیره آن را نشان دهد."
         ),
         TourStep(
-            Icons.Rounded.TouchApp, "Tap to open",
+            Icons.Rounded.TouchApp, "برای باز کردن ضربه بزنید",
             listOf(
-                "Tap a glyph on the pill once to expand it into a full card with its buttons.",
-                "Tap the empty middle of the pill, over the camera spot, to put the cards away. Open, the same spot at the top closes the island.",
-                "Tap the card to open the app it came from.",
-                "Tap anywhere outside the card to close it again.",
-                "Tap a smaller pill beside the main one to bring that event forward."
+                "یک بار روی نشانی روی جزیره ضربه بزنید تا به کارت کامل با دکمه‌هایش باز شود.",
+                "روی میانه خالی جزیره، روی محل دوربین، ضربه بزنید تا کارت‌ها کنار گذاشته شوند. در حالت باز، همین نقطه در بالا جزیره را می‌بندد.",
+                "روی کارت ضربه بزنید تا برنامه‌ای که از آن آمده باز شود.",
+                "هر جای بیرون کارت را ضربه بزنید تا دوباره بسته شود.",
+                "روی جزیره کوچک‌تر کنار جزیره اصلی ضربه بزنید تا آن رویداد جلو بیاید."
             ),
-            "On a hidden pill, one tap brings it back. Tapping the bare camera hole itself does nothing."
+            "روی جزیره پنهان، یک ضربه آن را برمی‌گرداند. ضربه روی خود بریدگی خالی دوربین هیچ کاری نمی‌کند."
         ),
         TourStep(
-            Icons.Rounded.Swipe, "Swipe the pill",
+            Icons.Rounded.Swipe, "جزیره را سوایپ کنید",
             listOf(
-                "Swipe left: $left.",
-                "Swipe right: $right.",
-                "Swipe up: $up.",
-                "Swipe down: expands the island."
+                "سوایپ چپ: $left.",
+                "سوایپ راست: $right.",
+                "سوایپ بالا: $up.",
+                "سوایپ پایین: جزیره را باز می‌کند."
             ),
-            "The island follows your finger. Change your mind halfway and pull back to cancel."
+            "جزیره از انگشت شما پیروی می‌کند. اگر وسط راه نظرش عوض شد، به عقب بکشید تا لغو شود."
         ),
         TourStep(
-            Icons.Rounded.TouchApp, "Long press",
+            Icons.Rounded.TouchApp, "نگه‌داشتن",
             listOf(
                 if (settings.enableAppShortcuts) {
-                    "Long press the pill to open your quick-launch apps. Pin your favourites under App Shortcuts."
+                    "جزیره را نگه دارید تا برنامه‌های اجرای سریع باز شوند. محبوب‌هایتان را در میان‌برهای برنامه سنجاق کنید."
                 } else {
-                    "Long press the pill to hide or show it."
+                    "جزیره را نگه دارید تا پنهان یا نمایان شود."
                 },
-                "Long press the camera hole itself, when it sits outside the pill, or the middle band: the normal long press action, so hide or show by default.",
-                "On the small idle circle, a long press hides or shows the pill."
+                "خود بریدگی دوربین را وقتی بیرون جزیره است، یا نوار میانی را نگه دارید: عمل نگه‌داشتن عادی، پس به‌طور پیش‌فرض پنهان یا نمایان.",
+                "روی دایره کوچک بیکار، نگه‌داشتن جزیره را پنهان یا نمایان می‌کند."
             ),
-            "Prefer hide / show on the pill? Turn App Shortcuts off, or change the long press action."
+            "پنهان/نمایان روی جزیره را ترجیح می‌دهید؟ میان‌برهای برنامه را خاموش کنید، یا عمل نگه‌داشتن را تغییر دهید."
         ),
         TourStep(
-            Icons.Rounded.ArrowUpward, "On the open card",
+            Icons.Rounded.ArrowUpward, "روی کارت باز",
             listOf(
-                "Swipe up: $cardUp.",
-                "Hold for a moment until you feel a pulse, then swipe up: $cardHold.",
-                "Swipe down opens long text, pictures and stickers when the card has them, one step at a time. Swipe up goes one step back.",
-                "Pull the handle at the card's bottom edge to open the app in a floating window."
+                "سوایپ بالا: $cardUp.",
+                "یک لحظه نگه دارید تا پالس را حس کنید، سپس سوایپ بالا: $cardHold.",
+                "سوایپ پایین متن بلند، تصاویر و استیکرها را وقتی کارت دارد باز می‌کند، یکی‌یکی. سوایپ بالا یک مرحله عقب می‌رود.",
+                "دستگیره لبه پایین کارت را بکشید تا برنامه در پنجره شناور باز شود."
             ),
-            "Buttons on a card are the app's own, so Reply, Pause or Stop work just like in the shade."
+            "دکمه‌های روی کارت مال خود برنامه‌اند، پس پاسخ، مکث یا توقف دقیقاً مثل پنل اعلان کار می‌کنند."
         ),
         TourStep(
-            Icons.Rounded.Apps, "Quick-launch and utilities",
+            Icons.Rounded.Apps, "اجرای سریع و ابزارها",
             listOf(
-                "In the quick-launch window, swipe up or down to switch between your apps and the Utilities page.",
-                "Swipe left or right for Recents, when it is on.",
-                "Utilities are one-tap tiles: flashlight, Wi-Fi, timer, stopwatch, screenshot and more. You can add widgets too.",
-                "A widget that scrolls up and down has a thin edge strip on each side that swipes back to the apps."
+                "در پنجره اجرای سریع، برای سوئیچ بین برنامه‌ها و صفحه ابزارها بالا یا پایین سوایپ کنید.",
+                "وقتی اخیرها روشن است، برای آن چپ یا راست سوایپ کنید.",
+                "ابزارها کاشی‌های یک‌ضربه‌ای‌اند: چراغ‌قوه، Wi-Fi، تایمر، کرنومتر، اسکرین‌شات و بیشتر. می‌توانید ویجت هم اضافه کنید.",
+                "ویجتی که بالا و پایین اسکرول می‌شود، در هر طرف یک نوار باریک لبه دارد که به برنامه‌ها برمی‌گردد."
             ),
-            "Edit the grid under App Shortcuts."
+            "شبکه را در میان‌برهای برنامه ویرایش کنید."
         ),
         TourStep(
-            Icons.Rounded.Tune, "Make it yours",
+            Icons.Rounded.Tune, "آن را مال خودتان کنید",
             listOf(
-                "Every swipe action can be changed on the Gestures screen, or switched off.",
-                "Too twitchy or too stiff? Set Gesture sensitivity to Low, Normal or High.",
-                "Vibration strength, animation speed and colours are in Settings too."
+                "هر عمل سوایپ را می‌توان در صفحه حرکات تغییر داد یا خاموش کرد.",
+                "خیلی تند یا خیلی کند؟ حساسیت حرکات را روی کم، عادی یا زیاد بگذارید.",
+                "شدت لرزش، سرعت انیمیشن و رنگ‌ها هم در تنظیمات هستند."
             ),
-            "You can open this tour again any time from the top of the Gestures screen."
+            "می‌توانید هر وقت از بالای صفحه حرکات این تور را دوباره باز کنید."
         ),
     )
 }
@@ -369,13 +369,13 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
             Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Step ${index + 1} of ${steps.size}",
+                        "مرحله ${index + 1} از ${steps.size}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-                    if (!last) TextButton(onClick = onFinish) { Text("Skip") }
+                    if (!last) TextButton(onClick = onFinish) { Text("رد کردن") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     steps.indices.forEach { i ->
@@ -426,11 +426,11 @@ fun NewUserTour(settings: SmartIslandSettings, onFinish: () -> Unit) {
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (index > 0) {
-                        TextButton(onClick = { index -= 1 }) { Text("Back") }
+                        TextButton(onClick = { index -= 1 }) { Text("بازگشت") }
                     }
                     Spacer(Modifier.weight(1f))
                     Button(onClick = { if (last) onFinish() else index += 1 }, shape = RoundedCornerShape(14.dp)) {
-                        Text(if (last) "Done" else "Next", fontWeight = FontWeight.Bold)
+                        Text(if (last) "انجام شد" else "بعدی", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -458,14 +458,14 @@ fun NewUserTourCard(onStart: () -> Unit) {
         ) {
             IconBadge(Icons.Rounded.Lightbulb, size = 40)
             Column(modifier = Modifier.weight(1f)) {
-                Text("New to Smart Island?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("تازه با DiazLand آشنا شدید؟", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Take a one-minute tour of the gestures.",
+                    "یک تور یک‌دقیقه‌ای از حرکات بگیرید.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text("Start", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("شروع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
     }
 }

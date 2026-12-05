@@ -221,7 +221,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AvTimer,
-                    contentDescription = "Stopwatch",
+                    contentDescription = "کرنومتر",
                     tint = stopwatchColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -241,15 +241,15 @@ private fun StopwatchExpandedMiui(
                 val notifText = notification?.text.orEmpty()
                 val notifTitle = notification?.title.orEmpty()
                 val subtitle = if (isPaused) {
-                    "Paused"
+                    "متوقف"
                 } else if (lapCount > 1) {
-                    "Lap $lapCount"
+                    "دور $lapCount"
                 } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.contains("00:")) {
                     notifText
                 } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.contains("00:")) {
                     notifTitle
                 } else {
-                    "Stopwatch Active"
+                    "کرنومتر فعال"
                 }
                 Text(
                     text = subtitle,
@@ -292,7 +292,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Flag,
-                    contentDescription = "Lap",
+                    contentDescription = "دور",
                     tint = Color(0xFFE4E4E7),
                     modifier = Modifier.size(16.dp)
                 )
@@ -337,7 +337,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                    contentDescription = if (isPaused) "Resume" else "Pause",
+                    contentDescription = if (isPaused) "ادامه" else "مکث",
                     tint = Color.Black,
                     modifier = Modifier.size(18.dp)
                 )
@@ -364,7 +364,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Reset",
+                    contentDescription = "بازنشانی",
                     tint = Color(0xFFE4E4E7),
                     modifier = Modifier.size(16.dp)
                 )
@@ -435,7 +435,7 @@ private fun StopwatchExpandedCurrent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AvTimer,
-                    contentDescription = "Stopwatch",
+                    contentDescription = "کرنومتر",
                     tint = stopwatchColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -455,13 +455,13 @@ private fun StopwatchExpandedCurrent(
                 val notifText = notification?.text.orEmpty()
                 val notifTitle = notification?.title.orEmpty()
                 val subtitle = if (isPaused) {
-                    "Paused"
+                    "متوقف"
                 } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.contains("00:")) {
                     notifText
                 } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.contains("00:")) {
                     notifTitle
                 } else {
-                    "Stopwatch Active"
+                    "کرنومتر فعال"
                 }
                 Text(
                     text = subtitle,

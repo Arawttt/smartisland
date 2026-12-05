@@ -78,17 +78,17 @@ fun DemoSection(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Sample cards",
+                    text = "کارت‌های نمونه",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = when {
-                        notificationRepository == null -> "The island is not ready yet. Open the app again."
-                        !settings.enabled -> "The island is off. Turn it on from the Home tab, then tap a button to see that card."
-                        else -> "Tap Show to put a sample card on the island. Short events leave by themselves; " +
-                            "the others stay until you clear them. Events switched off on the Home tab stay hidden."
+                        notificationRepository == null -> "جزیره هنوز آماده نیست. برنامه را دوباره باز کنید."
+                        !settings.enabled -> "جزیره خاموش است. از زبانه خانه روشنش کنید، سپس برای دیدن کارت روی دکمه بزنید."
+                        else -> "برای گذاشتن کارت نمونه روی جزیره روی «نمایش» بزنید. رویدادهای کوتاه خودشان می‌روند؛ " +
+                            "بقیه تا پاک نکنید می‌مانند. رویدادهایی که در زبانه خانه خاموش شده‌اند پنهان می‌مانند."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -99,7 +99,7 @@ fun DemoSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Open the card expanded",
+                        text = "باز کردن کارت به‌صورت بازشده",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -114,7 +114,7 @@ fun DemoSection(
                 ) {
                     Icon(Icons.Rounded.ClearAll, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (showingKeys.isEmpty()) "No demo cards showing" else "Clear all demo cards (${showingKeys.size})")
+                    Text(if (showingKeys.isEmpty()) "کارت نمایشیای در حال نمایش نیست" else "پاک کردن همه کارت‌های نمایشی (${showingKeys.size})")
                 }
             }
         }
@@ -125,7 +125,7 @@ fun DemoSection(
             CollapsibleCard(
                 title = group,
                 stateKey = "demo_group_$group",
-                summary = if (showingCount > 0) "$showingCount showing" else "${events.size} samples",
+                summary = if (showingCount > 0) "$showingCount در حال نمایش" else "${events.size} نمونه",
                 icon = iconFor(events.first()),
                 initiallyExpanded = false
             ) {
@@ -136,8 +136,8 @@ fun DemoSection(
                     val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else DemoEvents.keyFor(event) in showingKeys
                     val off = !settings.isEventEnabled(event.id)
                     DemoRow(
-                        title = if (event == IslandEvent.FACE_UNLOCK) "Face ID expanded / mix (no face found)" else event.label,
-                        subtitle = if (off) "Switched off on the Home tab" else null,
+                        title = if (event == IslandEvent.FACE_UNLOCK) "Face ID بازشده / ترکیبی (چهره پیدا نشد)" else event.label,
+                        subtitle = if (off) "در زبانه خانه خاموش شده" else null,
                         event = event,
                         showing = showing,
                         enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,
@@ -159,8 +159,8 @@ fun DemoSection(
                     if (event == IslandEvent.FACE_UNLOCK) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID expanded (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = "Face ID بازشده (چهره پذیرفته شد)",
+                            subtitle = if (off) "در زبانه خانه خاموش شده" else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -171,8 +171,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID mix (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = "Face ID ترکیبی (چهره پذیرفته شد)",
+                            subtitle = if (off) "در زبانه خانه خاموش شده" else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -183,8 +183,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (no face found)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = "حالت بریدگی Face ID (چهره پیدا نشد)",
+                            subtitle = if (off) "در زبانه خانه خاموش شده" else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -195,8 +195,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = "حالت بریدگی Face ID (چهره پذیرفته شد)",
+                            subtitle = if (off) "در زبانه خانه خاموش شده" else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -270,13 +270,13 @@ private fun DemoRow(
         }
         if (showing) {
             IconButton(onClick = onClear, enabled = enabled) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear $title")
+                Icon(Icons.Rounded.Close, contentDescription = "پاک کردن $title")
             }
         } else {
             FilledTonalButton(onClick = onShow, enabled = enabled) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Show")
+                Text("نمایش")
             }
         }
     }

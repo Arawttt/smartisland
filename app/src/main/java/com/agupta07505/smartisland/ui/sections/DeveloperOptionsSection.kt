@@ -134,7 +134,7 @@ fun DeveloperOptionsSection(
                 } else {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: "Unknown Error"),
+                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: "خطای ناشناخته"),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -319,7 +319,7 @@ fun DeveloperOptionsSection(
                                 val report = AppLogRecorder.generateDiagnosticReport(context, settings)
                                 withContext(Dispatchers.Main) {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    val clip = ClipData.newPlainText("Smart Island Diagnostic Logs", report)
+                                    val clip = ClipData.newPlainText("گزارش‌های تشخیصی DiazLand", report)
                                     clipboard.setPrimaryClip(clip)
                                     Toast.makeText(context, context.getString(R.string.toast_logs_copied), Toast.LENGTH_SHORT).show()
                                 }
@@ -394,28 +394,28 @@ fun DeveloperOptionsSection(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 DiagnosticItem(
-                    label = "Device",
+                    label = "دستگاه",
                     value = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
                 )
                 DiagnosticItem(
-                    label = "App Build",
+                    label = "نسخه برنامه",
                     value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})"
                 )
                 DiagnosticItem(
-                    label = "OEM Rules",
+                    label = "قوانین OEM",
                     value = OemDeviceRules.detectCurrentDevice().name
                 )
                 DiagnosticItem(
-                    label = "Overlay Permission",
-                    value = if (Settings.canDrawOverlays(context)) "Granted" else "Denied"
+                    label = "مجوز پوشش",
+                    value = if (Settings.canDrawOverlays(context)) "اعطا شده" else "رد شده"
                 )
                 DiagnosticItem(
-                    label = "Shizuku Status",
-                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) "Authorized" else "Not Connected"
+                    label = "وضعیت Shizuku",
+                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) "مجاز" else "متصل نیست"
                 )
                 DiagnosticItem(
-                    label = "Island Geometry",
-                    value = "${settings.width.toInt()}x${settings.height.toInt()}dp (Y: ${settings.yOffset.toInt()}dp, R: ${settings.cornerRadius.toInt()}dp, Opacity: ${(settings.opacity * 100).toInt()}%)"
+                    label = "ابعاد جزیره",
+                    value = "${settings.width.toInt()}x${settings.height.toInt()}dp (Y: ${settings.yOffset.toInt()}dp, R: ${settings.cornerRadius.toInt()}dp, شفافیت: ${(settings.opacity * 100).toInt()}%)"
                 )
             }
         }

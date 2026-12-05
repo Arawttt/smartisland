@@ -64,10 +64,10 @@ fun NavigationExpanded(
     val card = remember(notification) {
         if (notification == null) {
             NavigationCardText(
-                distance = "In 300 m",
-                instruction = "Turn left onto MG Road",
-                detail = "Stay in the left lane",
-                eta = "24 min remaining \u2022 8.5 km"
+                distance = "تا 300 متر",
+                instruction = "به چپ بپیچید",
+                detail = "در لاین چپ بمانید",
+                eta = "24 دقیقه باقی‌مانده \u2022 8.5 km"
             )
         } else {
             NavigationParser.cardText(notification.title, notification.text)
@@ -143,7 +143,7 @@ fun NavigationExpanded(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = card.eta.ifEmpty { "Turn-by-turn guidance" },
+                    text = card.eta.ifEmpty { "راهنمای گام‌به‌گام" },
                     color = LocalIslandPalette.current.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

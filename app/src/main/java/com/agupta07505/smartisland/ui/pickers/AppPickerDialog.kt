@@ -135,7 +135,7 @@ fun AppPickerDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Select Pinned Apps",
+                    text = "انتخاب برنامه‌های سنجاق‌شده",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -169,7 +169,7 @@ fun AppPickerDialog(
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear search", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = "پاک کردن جستجو", modifier = Modifier.size(18.dp))
                             }
                         }
                     },
@@ -288,7 +288,7 @@ fun AppPickerDialog(
             TextButton(
                 onClick = onDismiss
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text("انجام شد", fontWeight = FontWeight.Bold)
             }
         }
     )

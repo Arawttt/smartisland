@@ -129,35 +129,35 @@ fun LandscapeSection(
         }
 
         CollapsibleCard(
-            title = "Idle cutout",
+            title = "بریدگی بیکار",
             stateKey = "land_idle",
-            summary = "The small circle shown when nothing is on the island",
+            summary = "دایره کوچکی که وقتی چیزی روی جزیره نیست نمایش داده می‌شود",
             initiallyExpanded = false
         ) {
-            GroupLabel("Position")
+            GroupLabel("موقعیت")
             ChoiceRow(
                 options = listOf(
-                    SmartIslandSettings.LANDSCAPE_POSITION_AUTO to "Camera",
-                    SmartIslandSettings.LANDSCAPE_POSITION_LEFT to "Left",
-                    SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE to "Middle",
-                    SmartIslandSettings.LANDSCAPE_POSITION_RIGHT to "Right"
+                    SmartIslandSettings.LANDSCAPE_POSITION_AUTO to "دوربین",
+                    SmartIslandSettings.LANDSCAPE_POSITION_LEFT to "چپ",
+                    SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE to "میانه",
+                    SmartIslandSettings.LANDSCAPE_POSITION_RIGHT to "راست"
                 ),
                 selected = settings.landscapeCirclePosition,
                 onSelect = { scope.launch { repository.setLandscapeCirclePosition(it) } }
             )
-            HintText("Camera sits on the camera cutout, or the top corner on the camera's side if none is reported.")
+            HintText("دوربین روی بریدگی دوربین می‌نشیند، یا اگر بریدگی‌ای گزارش نشود، در گوشه بالای سمت دوربین.")
 
             GroupDivider()
-            GroupLabel("Size and look")
+            GroupLabel("اندازه و ظاهر")
             SliderSettingItem(
-                label = "Size",
+                label = "اندازه",
                 value = circleSize,
                 range = SmartIslandSettings.MIN_CIRCLE_SIZE..SmartIslandSettings.MAX_CIRCLE_SIZE,
                 onValueChange = { circleSize = it },
                 onValueChangeFinished = { scope.launch { repository.setLandscapeCircleSize(circleSize) } }
             )
             SliderSettingItem(
-                label = "Opacity",
+                label = "شفافیت",
                 value = circleOpacity * 100f,
                 range = (SmartIslandSettings.MIN_CIRCLE_OPACITY * 100f)..(SmartIslandSettings.MAX_OPACITY * 100f),
                 suffix = "%",
@@ -169,9 +169,9 @@ fun LandscapeSection(
             )
 
             GroupDivider()
-            GroupLabel("Fine tuning")
+            GroupLabel("تنظیم دقیق")
             SliderSettingItem(
-                label = "Horizontal offset",
+                label = "جابه‌جایی افقی",
                 value = circleXAdjust.coerceIn(-landscapeHalfWidthDp, landscapeHalfWidthDp),
                 range = -landscapeHalfWidthDp..landscapeHalfWidthDp,
                 onValueChange = { circleXAdjust = it },
@@ -180,7 +180,7 @@ fun LandscapeSection(
             if (settings.landscapeCirclePosition == SmartIslandSettings.LANDSCAPE_POSITION_AUTO) {
                 // On the camera the height comes from the cutout itself; this only nudges it.
                 SliderSettingItem(
-                    label = "Vertical fine-tune (from camera)",
+                    label = "تنظیم دقیق عمودی (از دوربین)",
                     value = circleYAdjust,
                     range = -VERTICAL_TUNE_RANGE_DP..VERTICAL_TUNE_RANGE_DP,
                     onValueChange = { circleYAdjust = it },
@@ -188,7 +188,7 @@ fun LandscapeSection(
                 )
             } else {
                 SliderSettingItem(
-                    label = "Vertical offset",
+                    label = "جابه‌جایی عمودی",
                     value = circleY,
                     range = SmartIslandSettings.MIN_Y_OFFSET..SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET,
                     onValueChange = { circleY = it },
@@ -202,22 +202,22 @@ fun LandscapeSection(
                     circleY = (landscapeHeightDp / 2f - circleSize / 2f)
                         .coerceIn(SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
                     scope.launch { repository.setLandscapeCircleYOffset(circleY) }
-                }) { Text("Centre on the side edge") }
+                }) { Text("وسط لبه کناری") }
             }
         }
 
         CollapsibleCard(
-            title = "Cutout with content",
+            title = "بریدگی همراه محتوا",
             stateKey = "land_content",
-            summary = "The bar shown while a notification or event is on the island",
+            summary = "نواری که وقتی اعلان یا رویدادی روی جزیره است نمایش داده می‌شود",
             initiallyExpanded = false
         ) {
-            GroupLabel("Position")
+            GroupLabel("موقعیت")
             ChoiceRow(
                 options = listOf(
-                    SmartIslandSettings.LANDSCAPE_POSITION_LEFT to "Left",
-                    SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE to "Top middle",
-                    SmartIslandSettings.LANDSCAPE_POSITION_RIGHT to "Right"
+                    SmartIslandSettings.LANDSCAPE_POSITION_LEFT to "چپ",
+                    SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE to "بالای میانه",
+                    SmartIslandSettings.LANDSCAPE_POSITION_RIGHT to "راست"
                 ),
                 // An older "camera" choice behaves as top middle.
                 selected = settings.landscapePillPosition.takeIf {
@@ -225,19 +225,19 @@ fun LandscapeSection(
                 } ?: SmartIslandSettings.LANDSCAPE_POSITION_MIDDLE,
                 onSelect = { scope.launch { repository.setLandscapePillPosition(it) } }
             )
-            HintText("In a corner the opened card moves up near the screen edge; in the middle it drops just below the bar.")
+            HintText("در گوشه، کارت بازشده نزدیک لبه صفحه بالا می‌رود؛ در میانه، درست زیر نوار پایین می‌آید.")
 
             GroupDivider()
-            GroupLabel("Size")
+            GroupLabel("اندازه")
             SliderSettingItem(
-                label = "Width",
+                label = "عرض",
                 value = pillWidth,
                 range = SmartIslandSettings.MIN_WIDTH..SmartIslandSettings.MAX_WIDTH,
                 onValueChange = { pillWidth = it },
                 onValueChangeFinished = { scope.launch { repository.setLandscapePillGeometry(pillWidth, settings.landscapeHeight, settings.landscapeXOffset, settings.landscapeYOffset) } }
             )
             SliderSettingItem(
-                label = "Height",
+                label = "ارتفاع",
                 value = pillHeight,
                 range = SmartIslandSettings.MIN_HEIGHT..SmartIslandSettings.MAX_HEIGHT,
                 onValueChange = { pillHeight = it },
@@ -245,14 +245,14 @@ fun LandscapeSection(
             )
 
             GroupDivider()
-            GroupLabel("Size with a card")
-            HintText("The pill that only carries the idle widgets has the width above. With a card on it, it can stretch wider and shrinks back when the card is put away.")
+            GroupLabel("اندازه همراه کارت")
+            HintText("جزیره‌ای که فقط ویجت‌های بیکار را دارد، همان عرض بالا را دارد. با یک کارت روی آن می‌تواند پهن‌تر کشیده شود و با کنار گذاشتن کارت به حالت اول برمی‌گردد.")
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Same size as idle cutout", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                Text("هم‌اندازه بریدگی بیکار", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 Switch(
                     checked = settings.contentPillSameAsIdleLandscape,
                     onCheckedChange = { scope.launch { repository.setContentPillSameAsIdle(true, it) } }
@@ -260,7 +260,7 @@ fun LandscapeSection(
             }
             if (!settings.contentPillSameAsIdleLandscape) {
                 SliderSettingItem(
-                    label = "Cutout width with content",
+                    label = "عرض بریدگی همراه محتوا",
                     value = contentPercent,
                     range = SmartIslandSettings.MIN_CONTENT_PILL_PERCENT..SmartIslandSettings.MAX_CONTENT_PILL_PERCENT,
                     suffix = "%",
@@ -271,16 +271,16 @@ fun LandscapeSection(
             }
 
             GroupDivider()
-            GroupLabel("Fine tuning")
+            GroupLabel("تنظیم دقیق")
             SliderSettingItem(
-                label = "Horizontal offset",
+                label = "جابه‌جایی افقی",
                 value = pillX.coerceIn(-landscapeHalfWidthDp, landscapeHalfWidthDp),
                 range = -landscapeHalfWidthDp..landscapeHalfWidthDp,
                 onValueChange = { pillX = it },
                 onValueChangeFinished = { scope.launch { repository.setLandscapePillGeometry(settings.landscapeWidth, settings.landscapeHeight, pillX, settings.landscapeYOffset) } }
             )
             SliderSettingItem(
-                label = "Vertical offset",
+                label = "جابه‌جایی عمودی",
                 value = pillY,
                 range = SmartIslandSettings.MIN_Y_OFFSET..SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET,
                 onValueChange = { pillY = it },
@@ -293,13 +293,13 @@ fun LandscapeSection(
                     pillY = (landscapeHeightDp / 2f - settings.landscapeHeight / 2f)
                         .coerceIn(SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
                     scope.launch { repository.setLandscapePillGeometry(settings.landscapeWidth, settings.landscapeHeight, settings.landscapeXOffset, pillY) }
-                }) { Text("Centre on the side edge") }
+                }) { Text("وسط لبه کناری") }
             }
 
             GroupDivider()
-            GroupLabel("Look")
+            GroupLabel("ظاهر")
             SliderSettingItem(
-                label = "Opacity",
+                label = "شفافیت",
                 value = pillOpacity * 100f,
                 range = (SmartIslandSettings.MIN_OPACITY * 100f)..(SmartIslandSettings.MAX_OPACITY * 100f),
                 suffix = "%",
@@ -312,9 +312,9 @@ fun LandscapeSection(
         }
 
         CollapsibleCard(
-            title = "Exempt apps",
+            title = "برنامه‌های مستثنا",
             stateKey = "land_exempt_apps",
-            summary = "Apps that switch the island totally off in landscape",
+            summary = "برنامه‌هایی که در حالت افقی جزیره را کاملاً خاموش می‌کنند",
             initiallyExpanded = false
         ) {
             ExemptAppsCard(settings = settings, repository = repository, landscape = true)

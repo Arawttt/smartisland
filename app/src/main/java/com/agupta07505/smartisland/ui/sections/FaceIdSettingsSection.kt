@@ -43,7 +43,7 @@ fun FaceIdSettingsSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Lock screen animation style",
+                text = "سبک انیمیشن صفحه قفل",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -58,7 +58,7 @@ fun FaceIdSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Fingerprint animation",
+                    text = "انیمیشن اثر انگشت",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -68,8 +68,8 @@ fun FaceIdSettingsSection(
                 )
             }
             Text(
-                text = "Plays the fingerprint scan when the phone or an app lock prompt is unlocked with a finger. " +
-                    "Off: a fingerprint unlock ends the face scan without it.",
+                text = "اسکن اثر انگشت را وقتی گوشی یا قفل یک برنامه با انگشت باز می‌شود پخش می‌کند. " +
+                    "خاموش: باز کردن با اثر انگشت، اسکن چهره را بدون آن پایان می‌دهد.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -80,7 +80,7 @@ fun FaceIdSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "App Face ID",
+                    text = "Face ID برنامه",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -90,14 +90,14 @@ fun FaceIdSettingsSection(
                 )
             }
             Text(
-                text = "Plays the same scan when an app's lock prompt (the phone's app lock) unlocks with your face while the phone is " +
-                    "already unlocked. Read from the system log, so it needs Shizuku. It does not depend on the lock screen Face ID switch.",
+                text = "همان اسکن را وقتی قفل یک برنامه (قفل برنامه گوشی) با چهره شما باز می‌شود و گوشی از قبل " +
+                    "باز است پخش می‌کند. از گزارش سیستم خوانده می‌شود، پس به Shizuku نیاز دارد. به کلید Face ID صفحه قفل وابسته نیست.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (settings.appFaceIdEnabled) {
                 Text(
-                    text = "App animation style",
+                    text = "سبک انیمیشن برنامه",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )

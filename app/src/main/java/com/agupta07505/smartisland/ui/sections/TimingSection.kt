@@ -40,12 +40,12 @@ internal fun formatSeconds(ms: Float): String {
     val tenths = (ms / 100f).roundToInt()
     val whole = tenths / 10
     val frac = tenths % 10
-    return if (frac == 0) "$whole s" else "$whole.$frac s"
+    return if (frac == 0) "$whole ثانیه" else "$whole.$frac ثانیه"
 }
 
 internal fun formatMinutes(minutes: Float): String {
     val m = minutes.roundToInt()
-    return if (m <= 0) "Never" else "$m min"
+    return if (m <= 0) "هرگز" else "$m دقیقه"
 }
 
 /** Rounds [value] to the nearest multiple of [step] and keeps it inside [min]..[max]. */

@@ -69,15 +69,15 @@ fun ExemptAppsCard(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = if (landscape) {
-                "The island is totally off in landscape while any of these apps is open."
+                "وقتی هر یک از این برنامه‌ها باز است، جزیره در حالت افقی کاملاً خاموش می‌شود."
             } else {
-                "While any of these apps is open the island is either off (hidden, no popups, no gestures) or static (the collapsed island stays in place, but does nothing)."
+                "وقتی هر یک از این برنامه‌ها باز است، جزیره یا خاموش است (پنهان، بدون پاپ‌آپ، بدون حرکت) یا ثابت (جزیره بسته سر جایش می‌ماند اما کاری نمی‌کند)."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (exempt.isEmpty()) {
-            Text("No app selected.", style = MaterialTheme.typography.bodyMedium)
+            Text("برنامه‌ای انتخاب نشده.", style = MaterialTheme.typography.bodyMedium)
         } else {
             exempt.sortedBy { (labels[it] ?: it).lowercase() }.forEach { pkg ->
                 Row(
@@ -94,7 +94,7 @@ fun ExemptAppsCard(
                             )
                         }
                     }
-                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text("Remove") }
+                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text("حذف") }
                 }
                 if (!landscape) {
                     val isStatic = pkg in staticApps
@@ -102,18 +102,18 @@ fun ExemptAppsCard(
                         FilterChip(
                             selected = !isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, false) } },
-                            label = { Text("Island off") }
+                            label = { Text("جزیره خاموش") }
                         )
                         FilterChip(
                             selected = isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, true) } },
-                            label = { Text("Static island") }
+                            label = { Text("جزیره ثابت") }
                         )
                     }
                 }
             }
         }
-        OutlinedButton(onClick = { picking = true }) { Text("Select apps") }
+        OutlinedButton(onClick = { picking = true }) { Text("انتخاب برنامه‌ها") }
     }
 
     if (picking) {
@@ -124,14 +124,14 @@ fun ExemptAppsCard(
         }
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(if (landscape) "Exempt apps (landscape)" else "Exempt apps (portrait)") },
+            title = { Text(if (landscape) "برنامه‌های مستثنا (افقی)" else "برنامه‌های مستثنا (عمودی)") },
             text = {
                 Column {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Search apps") },
+                        placeholder = { Text("جستجوی برنامه‌ها") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
@@ -154,7 +154,7 @@ fun ExemptAppsCard(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Done", fontWeight = FontWeight.Bold) } }
+            confirmButton = { TextButton(onClick = { picking = false }) { Text("انجام شد", fontWeight = FontWeight.Bold) } }
         )
     }
 }

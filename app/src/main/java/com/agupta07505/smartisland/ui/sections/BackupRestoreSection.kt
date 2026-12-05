@@ -110,7 +110,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: "IO Error"),
+                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: "خطای IO"),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -151,7 +151,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: "Read Error"),
+                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: "خطای خواندن"),
                         Toast.LENGTH_LONG
                     ).show()
                 }

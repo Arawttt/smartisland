@@ -56,7 +56,7 @@ fun HotspotExpanded(
 
     val deviceCountText = remember(notification.text, notification.title) {
         val count = HotspotUtil.parseDeviceCount(notification.title, notification.text)
-        "$count connected"
+        "$count متصل"
     }
 
     // Strip "Active . 2 device" string from subtitle so it displays clean description
@@ -65,7 +65,7 @@ fun HotspotExpanded(
             .replace(Regex("""(?i)active\s*[•·.-]?\s*\d+\s*device.*"""), "")
             .replace(Regex("""(?i)\d+\s*device\s*connected"""), "")
             .trim()
-            .ifBlank { "Sharing mobile data" }
+            .ifBlank { "اشتراک‌گذاری داده همراه" }
     }
 
     // Only the buttons the hotspot notification itself has in the shade (e.g. "Turn off hotspot").
@@ -98,7 +98,7 @@ fun HotspotExpanded(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.WifiTethering,
-                    contentDescription = "Hotspot",
+                    contentDescription = "نقطه اتصال",
                     tint = Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -106,7 +106,7 @@ fun HotspotExpanded(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Mobile Hotspot",
+                    text = "نقطه اتصال همراه",
                     color = LocalIslandPalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -145,7 +145,7 @@ fun HotspotExpanded(
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
-                            text = "Active",
+                            text = "فعال",
                             color = accentColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -179,12 +179,12 @@ fun HotspotExpanded(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Devices,
-                        contentDescription = "Devices",
+                        contentDescription = "دستگاه‌ها",
                         tint = accentColor,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Connected Devices",
+                        text = "دستگاه‌های متصل",
                         color = LocalIslandPalette.current.text,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium

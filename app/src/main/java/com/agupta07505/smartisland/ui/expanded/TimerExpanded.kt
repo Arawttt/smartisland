@@ -223,7 +223,7 @@ private fun TimerExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HourglassBottom,
-                    contentDescription = "Timer",
+                    contentDescription = "تایمر",
                     tint = timerColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -246,9 +246,9 @@ private fun TimerExpandedMiui(
                 )
                 Spacer(Modifier.height(2.dp))
                 val timerSubtitle = if (remainingSec == 0L && !isPaused) {
-                    "Time's up!"
+                    "وقت تمام شد!"
                 } else if (isPaused) {
-                    "Paused"
+                    "متوقف"
                 } else {
                     val notifTitle = notification?.title.orEmpty()
                     val notifText = notification?.text.orEmpty()
@@ -257,7 +257,7 @@ private fun TimerExpandedMiui(
                     } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
                         notifText
                     } else {
-                        "Timer Active"
+                        "تایمر فعال"
                     }
                 }
                 Text(
@@ -312,7 +312,7 @@ private fun TimerExpandedMiui(
 
                             Toast.makeText(
                                 context,
-                                "Clock Pause/Resume action unavailable",
+                                "عملیات مکث/ادامه ساعت در دسترس نیست",
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
@@ -338,7 +338,7 @@ private fun TimerExpandedMiui(
                     } else {
                         Icons.Rounded.Pause
                     },
-                    contentDescription = if (isPaused) "Resume" else "Pause",
+                    contentDescription = if (isPaused) "ادامه" else "مکث",
                     tint = Color.Black,
                     modifier = Modifier.size(20.dp)
                 )
@@ -365,7 +365,7 @@ private fun TimerExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Stop,
-                    contentDescription = "Stop",
+                    contentDescription = "توقف",
                     tint = Color(0xFFEF4444),
                     modifier = Modifier.size(18.dp)
                 )
@@ -448,7 +448,7 @@ private fun TimerExpandedCurrent(
         }
     }
 
-    // "Time's up!" only after the real deadline; the last second reads 00:00.
+    // "وقت تمام شد!" only after the real deadline; the last second reads 00:00.
     var timeUp by remember(notification?.key, targetTime, isPaused) { mutableStateOf(false) }
 
     LaunchedEffect(notification?.key, targetTime, isPaused) {
@@ -515,7 +515,7 @@ private fun TimerExpandedCurrent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HourglassBottom,
-                    contentDescription = "Timer",
+                    contentDescription = "تایمر",
                     tint = timerColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -538,9 +538,9 @@ private fun TimerExpandedCurrent(
                 )
                 Spacer(Modifier.height(2.dp))
                 val timerSubtitle = if (finished && !isPaused) {
-                    "Time's up!"
+                    "وقت تمام شد!"
                 } else if (isPaused) {
-                    "Paused"
+                    "متوقف"
                 } else {
                     val notifTitle = notification?.title.orEmpty()
                     val notifText = notification?.text.orEmpty()
@@ -549,7 +549,7 @@ private fun TimerExpandedCurrent(
                     } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
                         notifText
                     } else {
-                        "Timer Active"
+                        "تایمر فعال"
                     }
                 }
                 Text(
@@ -617,7 +617,7 @@ private fun TimerExpandedCurrent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "+1 min",
+                        text = "+1 دقیقه",
                         color = timerColor,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,

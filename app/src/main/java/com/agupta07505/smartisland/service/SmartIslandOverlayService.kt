@@ -1828,7 +1828,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
                         } else {
-                            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "باز کردن «${notification.appName}» نشد", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -1842,7 +1842,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun launchApp(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "این برنامه دیگه در دسترس نیست", Toast.LENGTH_SHORT).show()
             return
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1933,7 +1933,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInSystemFreeform(packageName: String): Boolean {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "این برنامه دیگه در دسترس نیست", Toast.LENGTH_SHORT).show()
             return false
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
@@ -1946,12 +1946,12 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInLmoFreeform(packageName: String): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "LMO Freeform روی این گوشی نصب نیست.", Toast.LENGTH_SHORT).show()
             return false
         }
         val component = lmo.launcherComponent(packageManager, packageName)
         if (component == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "این برنامه دیگه در دسترس نیست", Toast.LENGTH_SHORT).show()
             return false
         }
         val sent = runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -1963,7 +1963,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openAppInSplitScreen(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "این برنامه دیگه در دسترس نیست", Toast.LENGTH_SHORT).show()
             viewModel.collapse()
             return
         }
@@ -2049,7 +2049,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private fun openInSystemFreeform(notification: IslandNotification): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            Toast.makeText(this, "Floating window requires Android 7+.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "پنجرهٔ شناور به اندروید ۷ یا بالاتر نیاز داره.", Toast.LENGTH_SHORT).show()
             return false
         }
         val bundle = systemFreeformBundle()
@@ -2071,7 +2071,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     startActivity(launchIntent, bundle)
                     started = true
                 } else {
-                    Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "باز کردن «${notification.appName}» نشد", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -2081,7 +2081,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openInLmoFreeform(notification: IslandNotification): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "LMO Freeform روی این گوشی نصب نیست.", Toast.LENGTH_SHORT).show()
             return false
         }
         val pending = notification.contentIntent
@@ -2194,7 +2194,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         val component = notification.contentIntent?.let { lmo.pendingIntentActivity(it) }
             ?: lmo.launcherComponent(packageManager, notification.packageName)
         if (component == null) {
-            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "باز کردن «${notification.appName}» نشد", Toast.LENGTH_SHORT).show()
             return false
         }
         return runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -2217,7 +2217,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                 OVERLAY_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the Smart Island overlay running"
+                description = "لایهٔ شناور DiazLand رو فعال نگه می‌داره"
                 setShowBadge(false)
             }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
@@ -2236,8 +2236,8 @@ class SmartIslandOverlayService : AccessibilityService() {
                 PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, OVERLAY_CHANNEL_ID)
-            .setContentTitle("Smart Island is active")
-            .setContentText("Tap to open Smart Island")
+            .setContentTitle("DiazLand فعاله")
+            .setContentText("برای باز کردن DiazLand بزن")
             .setSmallIcon(R.drawable.ic_stat_smart_island)
             .setContentIntent(contentIntent)
             .setOngoing(true)
@@ -2262,7 +2262,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val SPLIT_LAUNCH_DELAY_MS = 450L
         private const val SPLIT_PICKER_DELAY_MS = 600L
         private const val OVERLAY_CHANNEL_ID = "smart_island_overlay"
-        private const val OVERLAY_CHANNEL_NAME = "Smart Island overlay"
+        private const val OVERLAY_CHANNEL_NAME = "لایهٔ شناور DiazLand"
         private const val AUTO_COLLAPSE_DELAY_MS = 750L
         private const val WIDGET_WINDOW_LINGER_MS = 700L
         private const val WIDGET_ISLAND_EVENT_GRACE_MS = 500L

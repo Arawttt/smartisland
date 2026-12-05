@@ -73,7 +73,7 @@ fun DiagnosticsSection(
             val result = AppLogRecorder.exportLogsToUri(context, uri, settings)
             Toast.makeText(
                 context,
-                if (result.isSuccess) "Log exported" else "Export failed: ${result.exceptionOrNull()?.localizedMessage ?: "IO error"}",
+                if (result.isSuccess) "گزارش خروجی گرفته شد" else "خروجی ناموفق بود: ${result.exceptionOrNull()?.localizedMessage ?: "خطای IO"}",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -96,13 +96,13 @@ fun DiagnosticsSection(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Record diagnostic log",
+                            text = "ثبت گزارش تشخیصی",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Turn this on, then reproduce the missed WhatsApp or VoIP call. " +
-                                "The log keeps going after the app is restarted or killed.",
+                            text = "این را روشن کنید، سپس تماس از دست‌رفته WhatsApp یا VoIP را بازتولید کنید. " +
+                                "گزارش پس از راه‌اندازی مجدد یا بسته شدن برنامه ادامه می‌یابد.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -117,7 +117,7 @@ fun DiagnosticsSection(
                     )
                 }
                 Text(
-                    text = "${if (settings.recordLogs) "Recording" else "Not recording"} • $entryCount entries",
+                    text = "${if (settings.recordLogs) "در حال ثبت" else "ثبت غیرفعال"} • $entryCount مورد",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -133,14 +133,14 @@ fun DiagnosticsSection(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Export or clear",
+                    text = "خروجی یا پاک کردن",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "The report holds device details, permission status, your settings, the recorded " +
-                        "events and the app's logcat. It can contain notification titles from the apps being " +
-                        "logged, so check it before sharing.",
+                    text = "گزارش شامل جزئیات دستگاه، وضعیت مجوزها، تنظیمات شما، رویدادهای " +
+                        "ثبت‌شده و لاگ‌کت برنامه است. ممکن است عنوان اعلان‌های برنامه‌های " +
+                        "ثبت‌شده را داشته باشد، پس پیش از اشتراک بررسی کنید.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -148,11 +148,11 @@ fun DiagnosticsSection(
                     Button(onClick = {
                         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                         exportLauncher.launch("smartisland_log_$stamp.txt")
-                    }) { Text("Export log") }
+                    }) { Text("خروجی گزارش") }
                     OutlinedButton(onClick = {
                         AppLogRecorder.clear(context)
                         entryCount = AppLogRecorder.getLogCount()
-                    }) { Text("Clear") }
+                    }) { Text("پاک کردن") }
                 }
             }
         }

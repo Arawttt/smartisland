@@ -88,15 +88,15 @@ fun BatteryExpanded(
 
     val timeText = remember(pct, visual) {
         if (visual == BatteryVisual.PluggedIn) {
-            "Charger connected"
+            "شارژر متصل است"
         } else if (visual == BatteryVisual.PluggedOut) {
-            "Running on battery"
+            "روی باتری"
         } else if (visual == BatteryVisual.Full) {
-            "Battery full"
+            "باتری پر"
         } else if (visual == BatteryVisual.Saver) {
-            "Power Saver active"
+            "حالت صرفه‌جویی فعال"
         } else if (visual == BatteryVisual.Low) {
-            "Connect charger"
+            "اتصال شارژر"
         } else {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? android.os.BatteryManager
             val remainingMs = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -110,12 +110,12 @@ fun BatteryExpanded(
                 val totalMins = remainingMs / 60000L
                 val h = totalMins / 60L
                 val m = totalMins % 60L
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) "${h} ساعت و ${m} دقیقه تا شارژ کامل" else "${m} دقیقه تا شارژ کامل"
             } else {
                 val totalMins = ((100f - pct) * 1.5f).toInt()
                 val h = totalMins / 60
                 val m = totalMins % 60
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) "${h} ساعت و ${m} دقیقه تا شارژ کامل" else "${m} دقیقه تا شارژ کامل"
             }
         }
     }
@@ -147,11 +147,11 @@ fun BatteryExpanded(
             Column {
                 Text(
                     text = notification.title.takeIf { it.isNotBlank() } ?: when (visual) {
-                        BatteryVisual.Saver -> "Battery Saver ON"
-                        BatteryVisual.Low -> "Low Battery"
-                        BatteryVisual.PluggedIn -> "Plugged in"
-                        BatteryVisual.PluggedOut -> "Unplugged"
-                        BatteryVisual.Full -> "Fully Charged"
+                        BatteryVisual.Saver -> "صرفه‌جویی باتری روشن"
+                        BatteryVisual.Low -> "باتری کم"
+                        BatteryVisual.PluggedIn -> "وصل‌شده"
+                        BatteryVisual.PluggedOut -> "جدا شده"
+                        BatteryVisual.Full -> "کاملاً پر"
                     },
                     color = LocalIslandPalette.current.text,
                     fontWeight = FontWeight.SemiBold,

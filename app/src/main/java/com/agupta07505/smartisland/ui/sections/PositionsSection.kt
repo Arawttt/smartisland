@@ -199,9 +199,9 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Quick presets",
+            title = "پیش‌تنظیم‌های سریع",
             stateKey = "pos_presets_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "One-tap layouts for common camera cutouts",
+            summary = "چیدمان‌های یک‌ضربه‌ای برای بریدگی‌های رایج دوربین",
             initiallyExpanded = false,
             framed = false
         ) {
@@ -402,18 +402,18 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Exempt apps",
+            title = "برنامه‌های مستثنا",
             stateKey = "pos_exempt_apps",
-            summary = "Apps that switch the island totally off in portrait",
+            summary = "برنامه‌هایی که در حالت عمودی جزیره را کاملاً خاموش می‌کنند",
             initiallyExpanded = false
         ) {
             ExemptAppsCard(settings = settings, repository = repository, landscape = false)
         }
 
         CollapsibleCard(
-            title = "Size and position",
+            title = "اندازه و موقعیت",
             stateKey = "pos_tuning_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Width, height, offsets and corner radius",
+            summary = "عرض، ارتفاع، جابه‌جایی و شعاع گوشه",
             initiallyExpanded = false,
             framed = false
         ) {
@@ -641,9 +641,9 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Shadow",
+            title = "سایه",
             stateKey = "pos_look_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Drop shadow under the island (opacity and colour are in Colors)",
+            summary = "سایه زیر جزیره (شفافیت و رنگ در بخش رنگ‌ها است)",
             initiallyExpanded = false,
             framed = false
         ) {
@@ -807,7 +807,7 @@ internal fun PresetChipItem(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Active",
+                    contentDescription = "فعال",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )

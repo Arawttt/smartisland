@@ -45,12 +45,12 @@ private val PoppinsFamily = FontFamily(
  * THIRD_PARTY_FONTS.md). Any other font is added by the user from a .ttf or .otf file.
  */
 internal val IslandFontOptions: List<IslandFontOption> = listOf(
-    IslandFontOption(SmartIslandSettings.FONT_SYSTEM, "System", "Your phone's own font", FontFamily.Default),
-    IslandFontOption(SmartIslandSettings.FONT_SERIF, "Serif", "The phone's serif font", FontFamily.Serif),
-    IslandFontOption(SmartIslandSettings.FONT_LORA, "Lora", "A warm, readable serif", LoraFamily),
-    IslandFontOption(SmartIslandSettings.FONT_INTER_DISPLAY, "Inter Display", "A clean, modern sans", InterDisplayFamily),
-    IslandFontOption(SmartIslandSettings.FONT_POPPINS, "Poppins", "Round, geometric sans", PoppinsFamily),
-    IslandFontOption(SmartIslandSettings.FONT_MONOSPACE, "Monospace", "Fixed width, like code", FontFamily.Monospace)
+    IslandFontOption(SmartIslandSettings.FONT_SYSTEM, "سیستمی", "فونت خود گوشی", FontFamily.Default),
+    IslandFontOption(SmartIslandSettings.FONT_SERIF, "سریف", "فونت سریف گوشی", FontFamily.Serif),
+    IslandFontOption(SmartIslandSettings.FONT_LORA, "Lora", "سریفِ خوانا و گرم", LoraFamily),
+    IslandFontOption(SmartIslandSettings.FONT_INTER_DISPLAY, "Inter Display", "فونت سنسِ تمیز و مدرن", InterDisplayFamily),
+    IslandFontOption(SmartIslandSettings.FONT_POPPINS, "Poppins", "سنسِ گرد و هندسی", PoppinsFamily),
+    IslandFontOption(SmartIslandSettings.FONT_MONOSPACE, "مونواسپیس", "عرض ثابت، مثل کد", FontFamily.Monospace)
 )
 
 internal fun islandFontFamily(id: String): FontFamily =

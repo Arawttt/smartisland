@@ -273,7 +273,7 @@ fun DownloadExpanded(
         // Speed / ETA read from the notification, or the measured speed of an estimated card
         val detailLine = listOfNotNull(
             notification.transferDetail.takeIf { it.isNotBlank() },
-            "Estimated from network speed".takeIf { notification.isEstimatedTransfer }
+            "برآورد از سرعت شبکه".takeIf { notification.isEstimatedTransfer }
         ).joinToString(" · ")
         if (detailLine.isNotBlank()) {
             Text(
@@ -301,7 +301,7 @@ fun DownloadExpanded(
                                 if (action.pendingIntent != null) {
                                     triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
                                 } else {
-                                    Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "کلیک شد: ${action.title}", Toast.LENGTH_SHORT).show()
                                 }
                                 val repo = SmartIslandRepositories.notificationRepository(context)
                                 repo.removeNotification(notification.key)

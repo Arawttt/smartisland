@@ -366,7 +366,7 @@ fun GesturesSection(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Swipe actions on the collapsed pill are disabled. Tapping still expands the pill.",
+                                text = "سوایپ روی جزیره بسته غیرفعال است. ضربه هنوز جزیره را باز می‌کند.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -417,10 +417,10 @@ fun GesturesSection(
                                 )
                             }
                             val gestureLabel = when (gesture) {
-                                ConfigurableGesture.PillSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.PillSwipeRight -> "Swipe Right"
-                                ConfigurableGesture.PillSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.PillSwipeDown -> "Swipe Down"
+                                ConfigurableGesture.PillSwipeLeft -> "سوایپ چپ"
+                                ConfigurableGesture.PillSwipeRight -> "سوایپ راست"
+                                ConfigurableGesture.PillSwipeUp -> "سوایپ بالا"
+                                ConfigurableGesture.PillSwipeDown -> "سوایپ پایین"
                                 else -> stringResource(gesture.titleRes)
                             }
                             Column(modifier = Modifier.padding(end = 8.dp)) {
@@ -631,11 +631,11 @@ fun GesturesSection(
                                 )
                             }
                             val gestureLabel = when (gesture) {
-                                ConfigurableGesture.ExpandedSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeHoldUp -> "Hold & Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeDown -> "Swipe Down"
-                                ConfigurableGesture.ExpandedSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.ExpandedSwipeRight -> "Swipe Right"
+                                ConfigurableGesture.ExpandedSwipeUp -> "سوایپ بالا"
+                                ConfigurableGesture.ExpandedSwipeHoldUp -> "نگه‌داشتن و سوایپ بالا"
+                                ConfigurableGesture.ExpandedSwipeDown -> "سوایپ پایین"
+                                ConfigurableGesture.ExpandedSwipeLeft -> "سوایپ چپ"
+                                ConfigurableGesture.ExpandedSwipeRight -> "سوایپ راست"
                                 else -> stringResource(gesture.titleRes)
                             }
                             Column(modifier = Modifier.padding(end = 8.dp)) {
