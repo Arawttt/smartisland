@@ -65,6 +65,13 @@ android {
         }
     }
 
+    // DiazLand is Persian-only and pins the app locale, so language splitting has nothing to split.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = true
