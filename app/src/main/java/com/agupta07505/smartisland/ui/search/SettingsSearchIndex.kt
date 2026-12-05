@@ -114,6 +114,18 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         )
     }
 
+    // DiazLand: the football tab gets a search row so every bottom-bar tab stays reachable.
+    add(
+        id = "home.football",
+        title = str(R.string.tab_football),
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "نتیجه زنده فوتبال",
+        keywords = listOf("football", "soccer", "score", "scores", "live", "goal", "espn", "فوتبال", "نتیجه"),
+        rowKey = null
+    )
+
     add(
         "layout.anim_portrait", str(R.string.anim_speed_title_portrait), SearchTarget.Tab(StudioTab.Position, false),
         layout, Icons.Rounded.Tune, str(R.string.anim_speed_desc),

@@ -15,10 +15,10 @@ import org.junit.Test
 class TimingSectionTest {
     @Test
     fun secondsDropTheDecimalWhenWhole() {
-        assertEquals("5 s", formatSeconds(5_000f))
-        assertEquals("1.8 s", formatSeconds(1_800f))
-        assertEquals("0.5 s", formatSeconds(500f))
-        assertEquals("30 s", formatSeconds(30_000f))
+        assertEquals("5 ثانیه", formatSeconds(5_000f))
+        assertEquals("1.8 ثانیه", formatSeconds(1_800f))
+        assertEquals("0.5 ثانیه", formatSeconds(500f))
+        assertEquals("30 ثانیه", formatSeconds(30_000f))
     }
 
     @Test
