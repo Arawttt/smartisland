@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -372,7 +373,7 @@ private fun CelebrationLayer(style: Int, clubColor: Color, modifier: Modifier = 
 /** Fades the card in when it goes up. */
 @Composable
 private fun rememberEntryProgress(goalAtMillis: Long): Float {
-    var progress by remember(goalAtMillis) { mutableStateOf(if (goalAtMillis <= 0L) 1f else 0f) }
+    var progress by remember(goalAtMillis) { mutableFloatStateOf(if (goalAtMillis <= 0L) 1f else 0f) }
     LaunchedEffect(goalAtMillis) {
         if (goalAtMillis <= 0L) {
             progress = 1f
@@ -396,7 +397,7 @@ private fun rememberEntryProgress(goalAtMillis: Long): Float {
 /** Types the scorer's name out, the way a score alert should read. */
 @Composable
 private fun rememberTypedName(name: String, goalAtMillis: Long): String {
-    var progress by remember(goalAtMillis, name) { mutableStateOf(if (goalAtMillis <= 0L) 1f else 0f) }
+    var progress by remember(goalAtMillis, name) { mutableFloatStateOf(if (goalAtMillis <= 0L) 1f else 0f) }
     LaunchedEffect(goalAtMillis, name) {
         if (goalAtMillis <= 0L || name.isEmpty()) {
             progress = 1f
