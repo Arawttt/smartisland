@@ -137,26 +137,6 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         keywords = listOf("team", "teams", "club", "squad", "players", "tیم", "تیم", "بازیکنان", "رئال", "بارسلونا", "چلسی", "منچستر")
     )
     add(
-        id = "football.scores_enabled",
-        title = "نتیجه زنده فوتبال",
-        target = SearchTarget.Tab(StudioTab.Football),
-        screen = home,
-        icon = Icons.Rounded.SportsSoccer,
-        subtitle = "کارت امتیاز روی جزیره",
-        keywords = listOf("score", "live", "football", "soccer", "espn", "فوتبال", "نتیجه", "زنده"),
-        rowKey = "np.football_scores_enabled"
-    )
-    add(
-        id = "football.goal_sound",
-        title = "صدای جشن گل",
-        target = SearchTarget.Tab(StudioTab.Football),
-        screen = home,
-        icon = Icons.Rounded.SportsSoccer,
-        subtitle = "بوق کوتاه لحظهٔ گل",
-        keywords = listOf("sound", "goal", "beep", "tone", "صدا", "گل", "بوق"),
-        rowKey = "np.football_goal_sound"
-    )
-    add(
         id = "football.vibrate",
         title = "لرزش جشن گل",
         target = SearchTarget.Tab(StudioTab.Football),
