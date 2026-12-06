@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import com.agupta07505.smartisland.model.FootballScore
 
 /**
  * Everything the football side of the app reads from the internet, in one place: ESPN's keyless site API for scores,
