@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.model.FootballScore
 import com.agupta07505.smartisland.ui.IslandText as Text
+import com.agupta07505.smartisland.util.FootballDataApi
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
