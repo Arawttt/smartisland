@@ -133,7 +133,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         target = SearchTarget.Tab(StudioTab.Football),
         screen = home,
         icon = Icons.Rounded.SportsSoccer,
-        subtitle = "بازی بعدی، نتیجه‌های اخیر و بازیکنان چهار تیم",
+        subtitle = "بازی بعدی، نتیجه‌های اخیر و بازیکنان تیم‌های لیگ قهرمانان",
         keywords = listOf("team", "teams", "club", "squad", "players", "tیم", "تیم", "بازیکنان", "رئال", "بارسلونا", "چلسی", "منچستر")
     )
     add(
@@ -175,6 +175,16 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         subtitle = "کارت زرد و قرمز و تعویض هم روی جزیره بیاید",
         keywords = listOf("yellow", "red", "card", "substitution", "sub", "کارت", "زرد", "قرمز", "تعویض"),
         rowKey = "np.football_cards_subs"
+    )
+    add(
+        id = "football.champions_style",
+        title = "اسکوربورد چمپیونز لیگ",
+        target = SearchTarget.Tab(StudioTab.Football),
+        screen = home,
+        icon = Icons.Rounded.SportsSoccer,
+        subtitle = "طرح و انیمیشن گل مخصوص لیگ قهرمانان اروپا",
+        keywords = listOf("champions", "league", "uefa", "board", "style", "چمپیونز", "چمپیونزلیگ", "لیگ قهرمانان", "اروپا", "اسکوربورد"),
+        rowKey = "np.football_champions_style"
     )
     add(
         id = "football.notify_outside",
@@ -283,7 +293,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         "football.scores", "نتیجه زنده فوتبال", football, "فوتبال زنده", Icons.Rounded.SportsSoccer,
         "امتیاز زندهٔ رئال مادرید، بارسلونا، چلسی و منچستر سیتی، مستقیم از ESPN",
         listOf(
-            "football", "soccer", "live score", "score", "espn", "goal", "real madrid", "barcelona",
+            "football", "soccer", "live score", "score", "espn", "goal", "real madrid", "barcelona", "champions", "uefa", "چمپیونز لیگ", "لیگ قهرمانان",
             "chelsea", "man city", "فوتبال", "نتیجه زنده", "گل", "رئال", "بارسا", "چلسی", "سیتی"
         ),
         "np.football_scores_enabled"

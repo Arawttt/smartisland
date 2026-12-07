@@ -83,6 +83,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val FootballCardSeconds = intPreferencesKey("football_card_seconds")
         val FootballAnimation = intPreferencesKey("football_animation")
         val FootballCardsAndSubs = booleanPreferencesKey("football_cards_and_subs")
+        val FootballChampionsStyle = booleanPreferencesKey("football_champions_style")
         val FootballNotifyOutside = booleanPreferencesKey("football_notify_outside")
         val FootballNotifyOnlyFavourite = booleanPreferencesKey("football_notify_only_favourite")
         val FootballFavouriteTeam = stringPreferencesKey("football_favourite_team")
@@ -381,6 +382,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?: defaults.footballAnimation).coerceIn(0, 4),
                 footballCardsAndSubs = prefs[Keys.FootballCardsAndSubs]
                     ?: defaults.footballCardsAndSubs,
+                footballChampionsStyle = prefs[Keys.FootballChampionsStyle]
+                    ?: defaults.footballChampionsStyle,
                 footballNotifyOutside = prefs[Keys.FootballNotifyOutside]
                     ?: defaults.footballNotifyOutside,
                 footballNotifyOnlyFavourite = prefs[Keys.FootballNotifyOnlyFavourite]
@@ -1058,6 +1061,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun setFootballCardsAndSubs(value: Boolean) = editSafely { it[Keys.FootballCardsAndSubs] = value }
 
+    suspend fun setFootballChampionsStyle(value: Boolean) = editSafely { it[Keys.FootballChampionsStyle] = value }
+
     suspend fun setFootballNotifyOutside(value: Boolean) = editSafely { it[Keys.FootballNotifyOutside] = value }
 
     suspend fun setFootballNotifyOnlyFavourite(value: Boolean) = editSafely { it[Keys.FootballNotifyOnlyFavourite] = value }
@@ -1500,6 +1505,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.FootballCardSeconds] = settings.footballCardSeconds
         prefs[Keys.FootballAnimation] = settings.footballAnimation
         prefs[Keys.FootballCardsAndSubs] = settings.footballCardsAndSubs
+        prefs[Keys.FootballChampionsStyle] = settings.footballChampionsStyle
         prefs[Keys.FootballNotifyOutside] = settings.footballNotifyOutside
         prefs[Keys.FootballNotifyOnlyFavourite] = settings.footballNotifyOnlyFavourite
         prefs[Keys.FootballFavouriteTeam] = settings.footballFavouriteTeam

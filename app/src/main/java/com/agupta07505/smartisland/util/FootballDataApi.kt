@@ -38,7 +38,10 @@ object FootballDataApi {
     private const val IMAGE_MAX_PX = 320
     private const val CREST_MAX_PX = 144
 
-    /** The four clubs this build follows; one of them is the favourite the user picks. */
+    /**
+     * The clubs this build follows: the four the app shipped with, plus the rest of the Champions League field, so
+     * the Champions board can follow any side in the competition.
+     */
     data class Club(
         val id: String,
         val league: String,
@@ -53,10 +56,30 @@ object FootballDataApi {
         Club("86", "esp.1", "Real Madrid", "رئال مادرید", "RMA", 0xFFFEBE10L, "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"),
         Club("83", "esp.1", "Barcelona", "بارسلونا", "BAR", 0xFFA50044L, "https://a.espncdn.com/i/teamlogos/soccer/500/83.png"),
         Club("363", "eng.1", "Chelsea", "چلسی", "CHE", 0xFF034694L, "https://a.espncdn.com/i/teamlogos/soccer/500/363.png"),
-        Club("382", "eng.1", "Manchester City", "منچستر سیتی", "MCI", 0xFF6CABDDL, "https://a.espncdn.com/i/teamlogos/soccer/500/382.png")
+        Club("382", "eng.1", "Manchester City", "منچستر سیتی", "MCI", 0xFF6CABDDL, "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"),
+        // The rest of the Champions League field, so a European night can be followed club by club.
+        Club("359", "eng.1", "Arsenal", "آرسنال", "ARS", 0xFFE20520L, "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"),
+        Club("362", "eng.1", "Aston Villa", "استون ویلا", "AVL", 0xFF660E36L, "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"),
+        Club("364", "eng.1", "Liverpool", "لیورپول", "LIV", 0xFFD11317L, "https://a.espncdn.com/i/teamlogos/soccer/500/364.png"),
+        Club("1068", "esp.1", "Atlético Madrid", "اتلتیکو مادرید", "ATM", 0xFFCA3624L, "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png"),
+        Club("131", "ger.1", "Bayer Leverkusen", "بایر لورکوزن", "LEV", 0xFFDA0308L, "https://a.espncdn.com/i/teamlogos/soccer/500/131.png"),
+        Club("132", "ger.1", "Bayern Munich", "بایرن مونیخ", "BAY", 0xFFDC052DL, "https://a.espncdn.com/i/teamlogos/soccer/500/132.png"),
+        Club("124", "ger.1", "Borussia Dortmund", "دورتموند", "BVB", 0xFFFFEE00L, "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"),
+        Club("110", "ita.1", "Internazionale", "اینتر میلان", "INT", 0xFF00239CL, "https://a.espncdn.com/i/teamlogos/soccer/500/110.png"),
+        Club("166", "fra.1", "Lille", "لیل", "LIL", 0xFFC2051BL, "https://a.espncdn.com/i/teamlogos/soccer/500/166.png"),
+        Club("160", "fra.1", "Paris Saint-Germain", "پاری سن ژرمن", "PSG", 0xFF011F68L, "https://a.espncdn.com/i/teamlogos/soccer/500/160.png"),
+        Club("1929", "por.1", "Benfica", "بنفیکا", "BEN", 0xFFCA281DL, "https://a.espncdn.com/i/teamlogos/soccer/500/1929.png"),
+        Club("142", "ned.1", "Feyenoord Rotterdam", "فاینورد", "FEY", 0xFFEF2F24L, "https://a.espncdn.com/i/teamlogos/soccer/500/142.png"),
+        Club("148", "ned.1", "PSV Eindhoven", "پیاس‌وی آیندهوون", "PSV", 0xFFEF2F24L, "https://a.espncdn.com/i/teamlogos/soccer/500/148.png"),
+        Club("570", "bel.1", "Club Brugge", "کلوب بروژ", "BRU", 0xFF0081FFL, "https://a.espncdn.com/i/teamlogos/soccer/500/570.png")
     )
 
     const val DEFAULT_FAVOURITE = "86"
+
+    /** The competition the Champions board is drawn for: the same league slug ESPN serves the fixtures under. */
+    const val CHAMPIONS_LEAGUE = "uefa.champions"
+
+    fun isChampions(league: String): Boolean = league == CHAMPIONS_LEAGUE
 
     fun club(id: String): Club? = CLUBS.firstOrNull { it.id == id }
 
@@ -160,6 +183,9 @@ object FootballDataApi {
         val kickoffMillis: Long,
         val events: List<MatchEvent>
     ) {
+        /** True for a Champions League tie: the card then draws the competition's own board. */
+        val championsLeague: Boolean get() = league == CHAMPIONS_LEAGUE
+
         /** The side that is the followed club: the favourite when it plays, otherwise the first followed one. */
         fun followedSide(favouriteId: String): Side? = when {
             home.followed && home.id == favouriteId -> home
@@ -809,6 +835,7 @@ object FootballDataApi {
     fun leagueLabel(league: String): String = when (league) {
         "esp.1" -> "لالیگا"
         "eng.1" -> "لیگ برتر انگلیس"
+        CHAMPIONS_LEAGUE -> "لیگ قهرمانان اروپا"
         else -> league
     }
 
@@ -838,7 +865,7 @@ object FootballDataApi {
         return FootballScore.persianDigits(formatter.format(Date(millis)))
     }
 
-    private val LEAGUES = listOf("esp.1", "eng.1")
+    private val LEAGUES = listOf("esp.1", "eng.1", CHAMPIONS_LEAGUE)
     private const val TIMELINE_MAX = 6
     private const val RESULT_COUNT = 5
     private const val HOUR_MS = 60 * 60 * 1000L

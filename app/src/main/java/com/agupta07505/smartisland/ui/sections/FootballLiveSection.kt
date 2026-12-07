@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
@@ -78,7 +79,7 @@ fun FootballLiveSection(
             ToggleRowItem(
                 searchKey = "np.football_scores_enabled",
                 title = "نتیجه زنده فوتبال",
-                subtitle = "کارت امتیاز روی جزیره، فقط وقتی یکی از این چهار تیم بازی دارد",
+                subtitle = "کارت امتیاز روی جزیره، فقط وقتی یکی از تیم‌های دنبال‌شده بازی دارد",
                 icon = Icons.Rounded.SportsSoccer,
                 checked = settings.footballScoresEnabled,
                 onCheckedChange = { scope.launch { repository.setFootballScoresEnabled(it) } }
@@ -139,6 +140,14 @@ fun FootballLiveSection(
                 icon = Icons.Rounded.SwapVert,
                 checked = settings.footballCardsAndSubs,
                 onCheckedChange = { scope.launch { repository.setFootballCardsAndSubs(it) } }
+            )
+            ToggleRowItem(
+                searchKey = "np.football_champions_style",
+                title = "اسکوربورد چمپیونز لیگ",
+                subtitle = "بازی‌های لیگ قهرمانان با طرح و انیمیشن گل خودِ مسابقات نشان داده شوند",
+                icon = Icons.Rounded.EmojiEvents,
+                checked = settings.footballChampionsStyle,
+                onCheckedChange = { scope.launch { repository.setFootballChampionsStyle(it) } }
             )
         }
 

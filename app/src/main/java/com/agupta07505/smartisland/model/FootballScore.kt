@@ -75,7 +75,10 @@ data class FootballScore(
     val awayOnTarget: Int = 0,
     val homeCorners: Int = 0,
     val awayCorners: Int = 0,
-    val timeline: List<TimelineLine> = emptyList()
+    val timeline: List<TimelineLine> = emptyList(),
+
+    /** True for a Champions League tie: the expanded card then draws the competition's own broadcast board. */
+    val championsLeague: Boolean = false
 ) {
     /** "۲ - ۱" */
     fun scoreLine(): String = persianDigits("$homeScore - $awayScore")

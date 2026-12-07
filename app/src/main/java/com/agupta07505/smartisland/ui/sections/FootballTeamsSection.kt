@@ -88,7 +88,7 @@ fun FootballTeamsSection(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "چهار تیم ثابت این اپ. روی هر تیم بزن تا صفحهٔ خودش باز شود: بازی بعدی، نتیجه‌های اخیر و فهرست بازیکنان. تیمی که ستاره‌دار است، تیم محبوب توست و جزیره اول از همه بازی او را نشان می‌دهد.",
+                    text = "تیم‌های لیگ قهرمانان اروپا. روی هر تیم بزن تا صفحهٔ خودش باز شود: بازی بعدی، نتیجه‌های اخیر و فهرست بازیکنان. تیمی که ستاره‌دار است، تیم محبوب توست و جزیره اول از همه بازی او را نشان می‌دهد.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
@@ -122,7 +122,7 @@ fun FootballTeamsSection(
             )
         } else {
             Text(
-                text = "هنوز تیمی انتخاب نکرده‌ای. روی یکی از چهار تیم بالا بزن.",
+                text = "هنوز تیمی انتخاب نکرده‌ای. روی یکی از تیم‌های بالا بزن.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

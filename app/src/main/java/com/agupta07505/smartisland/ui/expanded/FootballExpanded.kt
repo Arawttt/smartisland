@@ -92,6 +92,15 @@ fun FootballExpanded(
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        // DiazLand: a Champions League tie gets the competition's own broadcast board above the club row.
+        if (football != null && football.championsLeague && settings.footballChampionsStyle) {
+            FootballClBoard(
+                football = football,
+                homeCrest = notification?.icon,
+                awayCrest = notification?.largeIcon,
+                modifier = Modifier.padding(bottom = 2.dp)
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

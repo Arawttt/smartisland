@@ -367,6 +367,7 @@ class FootballScoresMonitor(
         val football = FootballScore(
             eventId = match.eventId,
             leagueName = match.leagueLabel,
+            championsLeague = match.championsLeague,
             homeName = match.home.persian,
             awayName = match.away.persian,
             homeAbbr = match.home.abbr,
@@ -636,18 +637,22 @@ class FootballScoresMonitor(
         )
     }
 
-    /** A made-up but realistic match for one of the four clubs, used by the demo buttons. */
+    /**
+     * A made-up but realistic Champions League night for one of the followed clubs, used by the demo buttons: the
+     * favourite is at home and the rival comes from another league, the way a European tie looks, so the card draws the
+     * Champions board and plays the competition's own goal animation.
+     */
     private fun demoMatch(clubId: String): FootballDataApi.Match? {
         val club = FootballDataApi.club(clubId) ?: FootballDataApi.club(FootballDataApi.DEFAULT_FAVOURITE) ?: return null
-        val rival = FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league == club.league }
+        val rival = FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league != club.league }
             ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id }
             ?: return null
         val home = FootballDataApi.Side(club.id, club.latin, club.persian, club.abbr, 2, club.color, club.logo, true, true)
         val away = FootballDataApi.Side(rival.id, rival.latin, rival.persian, rival.abbr, 1, rival.color, rival.logo, false, true)
         return FootballDataApi.Match(
             eventId = "sample-diazland-${club.id}",
-            league = club.league,
-            leagueLabel = FootballDataApi.leagueLabel(club.league),
+            league = FootballDataApi.CHAMPIONS_LEAGUE,
+            leagueLabel = FootballDataApi.leagueLabel(FootballDataApi.CHAMPIONS_LEAGUE),
             home = home,
             away = away,
             minute = 67,
@@ -708,12 +713,26 @@ class FootballScoresMonitor(
 
         private val FOLLOWED_IDS = FootballDataApi.CLUBS.map { it.id }.toSet()
 
-        /** One star per club, so a demo card has a real face on it. */
+        /** One star per followed club, so a demo card always has a real face on it. */
         private val DEMO_STARS = mapOf(
             "86" to "Kylian Mbappé",
             "83" to "Lamine Yamal",
             "363" to "Cole Palmer",
-            "382" to "Erling Haaland"
+            "382" to "Erling Haaland",
+            "359" to "Bukayo Saka",
+            "362" to "Ollie Watkins",
+            "364" to "Mohamed Salah",
+            "1068" to "Julián Álvarez",
+            "131" to "Florian Wirtz",
+            "132" to "Harry Kane",
+            "124" to "Serhou Guirassy",
+            "110" to "Lautaro Martínez",
+            "166" to "Jonathan David",
+            "160" to "Ousmane Dembélé",
+            "1929" to "Vangelis Pavlidis",
+            "142" to "Santiago Giménez",
+            "148" to "Ricardo Pepi",
+            "570" to "Hans Vanaken"
         )
 
         private val DEMO_PLAYER_IDS = mapOf(
@@ -727,14 +746,34 @@ class FootballScoresMonitor(
             "kylian mbappe" to "10",
             "lamine yamal" to "10",
             "cole palmer" to "10",
-            "erling haaland" to "9"
+            "erling haaland" to "9",
+            "bukayo saka" to "7",
+            "ollie watkins" to "11",
+            "mohamed salah" to "11",
+            "julian alvarez" to "19",
+            "florian wirtz" to "10",
+            "harry kane" to "9",
+            "serhou guirassy" to "9",
+            "lautaro martinez" to "10",
+            "jonathan david" to "9",
+            "ousmane dembele" to "10",
+            "vangelis pavlidis" to "9",
+            "santiago gimenez" to "9",
+            "ricardo pepi" to "9",
+            "hans vanaken" to "20"
         )
 
         private val DEMO_ASSISTS = mapOf(
             "kylian mbappe" to "وینیسیوس جونیور",
             "lamine yamal" to "رافینیا",
             "cole palmer" to "انزو فرناندز",
-            "erling haaland" to "فودن"
+            "erling haaland" to "فودن",
+            "bukayo saka" to "مارتین اودگارد",
+            "mohamed salah" to "الکسیس مک‌آلیستر",
+            "harry kane" to "جمال موسیالا",
+            "florian wirtz" to "جرمی فریمپونگ",
+            "lautaro martinez" to "هاکان چالهان‌اوغلو",
+            "ousmane dembele" to "ویتینیا"
         )
     }
 }

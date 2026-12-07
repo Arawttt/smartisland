@@ -75,6 +75,8 @@ data class SmartIslandSettings(
     val footballAnimation: Int = 0,
     /** Yellow cards, red cards and substitutions get a short card of their own too. */
     val footballCardsAndSubs: Boolean = true,
+    /** Draw a Champions League tie with the competition's own board and goal animation. */
+    val footballChampionsStyle: Boolean = true,
     /** A normal Android notification, with the scorer's picture, for when the screen is off or the island is hidden. */
     val footballNotifyOutside: Boolean = true,
     /** Only the favourite club's goals send that notification. */
@@ -491,6 +493,7 @@ data class SmartIslandSettings(
         settingsObj.put("footballCardSeconds", footballCardSeconds)
         settingsObj.put("footballAnimation", footballAnimation)
         settingsObj.put("footballCardsAndSubs", footballCardsAndSubs)
+        settingsObj.put("footballChampionsStyle", footballChampionsStyle)
         settingsObj.put("footballNotifyOutside", footballNotifyOutside)
         settingsObj.put("footballNotifyOnlyFavourite", footballNotifyOnlyFavourite)
         settingsObj.put("footballFavouriteTeam", footballFavouriteTeam)
@@ -947,6 +950,7 @@ data class SmartIslandSettings(
                 footballCardSeconds = obj.optInt("footballCardSeconds", defaults.footballCardSeconds).coerceIn(3, 30),
                 footballAnimation = obj.optInt("footballAnimation", defaults.footballAnimation).coerceIn(0, 4),
                 footballCardsAndSubs = obj.optBoolean("footballCardsAndSubs", defaults.footballCardsAndSubs),
+                footballChampionsStyle = obj.optBoolean("footballChampionsStyle", defaults.footballChampionsStyle),
                 footballNotifyOutside = obj.optBoolean("footballNotifyOutside", defaults.footballNotifyOutside),
                 footballNotifyOnlyFavourite = obj.optBoolean("footballNotifyOnlyFavourite", defaults.footballNotifyOnlyFavourite),
                 footballFavouriteTeam = obj.optString("footballFavouriteTeam", defaults.footballFavouriteTeam),
