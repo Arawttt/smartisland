@@ -178,12 +178,12 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
     add(
         id = "football.champions_style",
-        title = "اسکوربورد چمپیونز لیگ",
+        title = "اسکوربورد لیگ‌ها",
         target = SearchTarget.Tab(StudioTab.Football),
         screen = home,
         icon = Icons.Rounded.SportsSoccer,
-        subtitle = "طرح و انیمیشن گل مخصوص لیگ قهرمانان اروپا",
-        keywords = listOf("champions", "league", "uefa", "board", "style", "چمپیونز", "چمپیونزلیگ", "لیگ قهرمانان", "اروپا", "اسکوربورد"),
+        subtitle = "طرح و انیمیشن گل مخصوص لیگ قهرمانان، لیگ برتر انگلیس و لالیگا",
+        keywords = listOf("champions", "premier", "laliga", "league", "uefa", "board", "style", "چمپیونز", "چمپیونزلیگ", "لیگ قهرمانان", "اروپا", "لیگ برتر", "پریمیر", "لالیگا", "اسکوربورد"),
         rowKey = "np.football_champions_style"
     )
     add(

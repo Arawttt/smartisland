@@ -864,8 +864,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         com.agupta07505.smartisland.util.FootballDemoTrigger.install {
             footballScoresMonitor?.postDemo()
         }
-        com.agupta07505.smartisland.util.FootballDemoTrigger.installGoal { clubId, player ->
-            footballScoresMonitor?.postDemoGoal(clubId, player)
+        com.agupta07505.smartisland.util.FootballDemoTrigger.installGoal { clubId, player, league ->
+            footballScoresMonitor?.postDemoGoal(clubId, player, league)
         }
         com.agupta07505.smartisland.util.FootballDemoTrigger.installEvent { clubId, kind ->
             val parsed = when (kind.lowercase()) {

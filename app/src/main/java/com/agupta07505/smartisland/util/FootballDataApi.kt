@@ -76,7 +76,9 @@ object FootballDataApi {
 
     const val DEFAULT_FAVOURITE = "86"
 
-    /** The competition the Champions board is drawn for: the same league slug ESPN serves the fixtures under. */
+    /** The league slugs ESPN serves the fixtures under: the app follows these and each has its own board. */
+    const val LALIGA = "esp.1"
+    const val PREMIER_LEAGUE = "eng.1"
     const val CHAMPIONS_LEAGUE = "uefa.champions"
 
     fun isChampions(league: String): Boolean = league == CHAMPIONS_LEAGUE
@@ -833,8 +835,8 @@ object FootballDataApi {
     }
 
     fun leagueLabel(league: String): String = when (league) {
-        "esp.1" -> "لالیگا"
-        "eng.1" -> "لیگ برتر انگلیس"
+        LALIGA -> "لالیگا"
+        PREMIER_LEAGUE -> "لیگ برتر انگلیس"
         CHAMPIONS_LEAGUE -> "لیگ قهرمانان اروپا"
         else -> league
     }
@@ -865,7 +867,7 @@ object FootballDataApi {
         return FootballScore.persianDigits(formatter.format(Date(millis)))
     }
 
-    private val LEAGUES = listOf("esp.1", "eng.1", CHAMPIONS_LEAGUE)
+    private val LEAGUES = listOf(LALIGA, PREMIER_LEAGUE, CHAMPIONS_LEAGUE)
     private const val TIMELINE_MAX = 6
     private const val RESULT_COUNT = 5
     private const val HOUR_MS = 60 * 60 * 1000L

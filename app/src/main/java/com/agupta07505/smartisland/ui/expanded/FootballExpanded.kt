@@ -92,10 +92,13 @@ fun FootballExpanded(
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // DiazLand: a Champions League tie gets the competition's own broadcast board above the club row.
-        if (football != null && football.championsLeague && settings.footballChampionsStyle) {
-            FootballClBoard(
+        // DiazLand: a match in a league we draw a board for gets that competition's own broadcast board above
+        // the club row — the Champions League, the Premier League or La Liga.
+        val leagueBoard = if (football != null) leagueBoardStyle(football.leagueId) else LeagueBoardStyle.None
+        if (football != null && settings.footballChampionsStyle && leagueBoard != LeagueBoardStyle.None) {
+            FootballLeagueBoard(
                 football = football,
+                style = leagueBoard,
                 homeCrest = notification?.icon,
                 awayCrest = notification?.largeIcon,
                 modifier = Modifier.padding(bottom = 2.dp)

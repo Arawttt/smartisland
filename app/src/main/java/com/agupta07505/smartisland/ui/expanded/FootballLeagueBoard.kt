@@ -1,7 +1,7 @@
 /*
  * DiazLand — a fork of Smart Island (SmartIsland) by Animesh Gupta.
  * Upstream: https://github.com/Animesh-Gupta/SmartIsland — GNU GPL v3.0, see the project LICENSE.
- * The Champions League broadcast board and its goal animation, added on top of the upstream app.
+ * The league broadcast boards (Champions League, Premier League, La Liga) and the goal animation they play.
  */
 
 package com.agupta07505.smartisland.ui.expanded
@@ -53,7 +53,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
-/** The Champions League palette, the one the broadcast graphic uses. */
+/** The league whose broadcast board a match draws. */
+internal enum class LeagueBoardStyle { None, Champions, Premier, LaLiga }
+
+/** Which board a match gets: the competition it belongs to, or none when the league has no board of its own. */
+internal fun leagueBoardStyle(league: String): LeagueBoardStyle = when (league) {
+    FootballDataApi.CHAMPIONS_LEAGUE -> LeagueBoardStyle.Champions
+    FootballDataApi.PREMIER_LEAGUE -> LeagueBoardStyle.Premier
+    FootballDataApi.LALIGA -> LeagueBoardStyle.LaLiga
+    else -> LeagueBoardStyle.None
+}
+
+/** The Champions League bug: deep blue, the starball, the cyan line under the goal banner. */
 private val CL_NAVY = Color(0xFF020056)
 private val CL_DEEP = Color(0xFF06127A)
 private val CL_BLOCK = Color(0xFF1111AA)
@@ -61,8 +72,92 @@ private val CL_BANNER_START = Color(0xFF0D1B86)
 private val CL_BANNER_END = Color(0xFF1133E9)
 private val CL_CYAN = Color(0xFF00AEEF)
 
+/** The Premier League bug: the purple rail with white cells and the green goal line. */
+private val PL_PURPLE = Color(0xFF37003C)
+private val PL_PURPLE_DEEP = Color(0xFF240029)
+private val PL_GREEN = Color(0xFF00FF85)
+
+/** The La Liga bug: near black, light cells and the coral brand line. */
+private val LL_BLACK = Color(0xFF00000E)
+private val LL_DEEP = Color(0xFF121230)
+private val LL_CORAL = Color(0xFFE75142)
+private val LL_LIGHT = Color(0xFFE2E8EB)
+
+/** The dark ink light cells use for their digits and letters. */
+private val INK = Color(0xFF0E1220)
+
 /** The whole goal animation is as long as the broadcast one: 161 frames of 30ms. */
 private const val CL_TOTAL_MS = 4_830L
+
+/** Everything the board needs to look like the league's own bug. */
+private data class LeagueBoardSpec(
+    val background: List<Color>,
+    val clockPlate: Color,
+    val clockInk: Color,
+    val blockPlate: Color,
+    val blockInk: Color,
+    val scorePlate: Color?,
+    val scoreInk: Color,
+    val bannerTop: Color,
+    val bannerBottom: Color,
+    val bannerLine: Color,
+    val bannerInk: Color
+)
+
+private fun specFor(style: LeagueBoardStyle, clubColor: Color): LeagueBoardSpec = when (style) {
+    LeagueBoardStyle.Premier -> LeagueBoardSpec(
+        background = listOf(PL_PURPLE, PL_PURPLE_DEEP, PL_PURPLE),
+        clockPlate = Color.White,
+        clockInk = PL_PURPLE,
+        blockPlate = Color.White,
+        blockInk = PL_PURPLE,
+        scorePlate = Color.White,
+        scoreInk = PL_PURPLE,
+        bannerTop = clubColor,
+        bannerBottom = shade(clubColor, 0.7f),
+        bannerLine = PL_GREEN,
+        bannerInk = inkOn(clubColor)
+    )
+    LeagueBoardStyle.LaLiga -> LeagueBoardSpec(
+        background = listOf(LL_BLACK, LL_DEEP, LL_BLACK),
+        clockPlate = Color.White,
+        clockInk = LL_BLACK,
+        blockPlate = LL_LIGHT,
+        blockInk = LL_BLACK,
+        scorePlate = LL_LIGHT,
+        scoreInk = LL_BLACK,
+        bannerTop = clubColor,
+        bannerBottom = shade(clubColor, 0.7f),
+        bannerLine = LL_CORAL,
+        bannerInk = inkOn(clubColor)
+    )
+    else -> LeagueBoardSpec(
+        background = listOf(CL_NAVY, CL_DEEP, CL_NAVY),
+        clockPlate = Color.White,
+        clockInk = CL_NAVY,
+        blockPlate = CL_BLOCK,
+        blockInk = Color.White,
+        scorePlate = null,
+        scoreInk = Color.White,
+        bannerTop = CL_BANNER_START,
+        bannerBottom = CL_BANNER_END,
+        bannerLine = CL_CYAN,
+        bannerInk = Color.White
+    )
+}
+
+private fun shade(color: Color, factor: Float): Color = Color(
+    red = (color.red * factor).coerceIn(0f, 1f),
+    green = (color.green * factor).coerceIn(0f, 1f),
+    blue = (color.blue * factor).coerceIn(0f, 1f),
+    alpha = color.alpha
+)
+
+/** White word on a dark club colour, dark ink on a light one — the same rule the broadcast graphics use. */
+private fun inkOn(color: Color): Color {
+    val luminance = 0.2126f * color.red + 0.7152f * color.green + 0.0722f * color.blue
+    return if (luminance > 0.72f) INK else Color.White
+}
 
 /**
  * Where the animation stands, sampled from the moment the goal card went up.
@@ -102,14 +197,15 @@ private fun smooth(value: Float): Float {
 }
 
 /**
- * The Champions League scoreboard: the dark-blue bug with the starball, the clock, the club stripe and the three-letter
- * block, and — when a club has just scored — the broadcast goal banner with that club's crest, GOAL! and the cyan line.
+ * The league scoreboard: the dark bug with the competition mark, the clock, the club stripe, the three-letter block and
+ * the score, and — when a club has just scored — the goal banner with that club's crest, GOAL! and the league's line.
  *
  * The crests are the ones the card already carries (the home club's and the away club's), so no extra download happens.
  */
 @Composable
-internal fun FootballClBoard(
+internal fun FootballLeagueBoard(
     football: FootballScore,
+    style: LeagueBoardStyle,
     homeCrest: Bitmap?,
     awayCrest: Bitmap?,
     modifier: Modifier = Modifier
@@ -127,19 +223,22 @@ internal fun FootballClBoard(
     }
     val elapsed = if (hasGoal) (now - goalAt).coerceAtLeast(0L) else CL_TOTAL_MS
     val phase = clPhase(elapsed, hasGoal)
+    val spec = specFor(style, Color(football.scoringColor()))
 
     // A broadcast bug reads left to right even in a Persian-only build, so the board pins its own direction.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        ClBoardBody(football, homeCrest, awayCrest, phase, modifier)
+        LeagueBoardBody(football, style, spec, phase, homeCrest, awayCrest, modifier)
     }
 }
 
 @Composable
-private fun ClBoardBody(
+private fun LeagueBoardBody(
     football: FootballScore,
+    style: LeagueBoardStyle,
+    spec: LeagueBoardSpec,
+    phase: ClPhase,
     homeCrest: Bitmap?,
     awayCrest: Bitmap?,
-    phase: ClPhase,
     modifier: Modifier
 ) {
     val scoringHome = football.goalIsHome
@@ -156,9 +255,9 @@ private fun ClBoardBody(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(CL_NAVY)
+            .background(spec.background.first())
     ) {
-        val bannerRoom: Dp = (maxWidth - 172.dp).coerceAtLeast(74.dp)
+        val bannerRoom: Dp = (maxWidth - 176.dp).coerceAtLeast(74.dp)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -167,11 +266,14 @@ private fun ClBoardBody(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val width = size.width
                 val height = size.height
-                drawRect(brush = Brush.horizontalGradient(listOf(CL_NAVY, CL_DEEP, CL_NAVY)), size = size)
+                drawRect(
+                    brush = Brush.horizontalGradient(spec.background),
+                    size = size
+                )
                 for (band in 0..6) {
                     val x = width * band / 7f
                     drawLine(
-                        color = Color.White.copy(alpha = 0.035f),
+                        color = Color.White.copy(alpha = 0.04f),
                         start = Offset(x, 0f),
                         end = Offset(x + height * 0.8f, height),
                         strokeWidth = 6f
@@ -193,16 +295,16 @@ private fun ClBoardBody(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                StarballGlyph(modifier = Modifier.size(24.dp))
+                LeagueMark(style = style, modifier = Modifier.size(24.dp))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Color.White)
+                        .background(spec.clockPlate)
                         .padding(horizontal = 5.dp, vertical = 1.dp)
                 ) {
                     Text(
                         text = football.clockLabel().ifBlank { "—" },
-                        color = CL_NAVY,
+                        color = spec.clockInk,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -215,26 +317,37 @@ private fun ClBoardBody(
                         .height(26.dp)
                         .background(accent)
                 )
-                AbbrBlock(text = abbr, color = CL_BLOCK)
+                AbbrBlock(text = abbr, plate = spec.blockPlate, ink = spec.blockInk)
                 Spacer(modifier = Modifier.weight(1f))
                 if (phase.open < 0.6f) {
                     Row(
-                        modifier = Modifier.graphicsLayer {
-                            val scale = 1f + 0.4f * phase.bump
-                            scaleX = scale
-                            scaleY = scale
-                        },
+                        modifier = Modifier
+                            .graphicsLayer {
+                                val scale = 1f + 0.4f * phase.bump
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .then(
+                                if (spec.scorePlate != null) {
+                                    Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(spec.scorePlate)
+                                        .padding(horizontal = 6.dp, vertical = 1.dp)
+                                } else {
+                                    Modifier
+                                }
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text(text = homeScore.toString(), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(text = homeScore.toString(), color = spec.scoreInk, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Box(
                             modifier = Modifier
                                 .width(1.dp)
                                 .height(17.dp)
-                                .background(Color.White.copy(alpha = 0.35f))
+                                .background(spec.scoreInk.copy(alpha = 0.35f))
                         )
-                        Text(text = awayScore.toString(), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(text = awayScore.toString(), color = spec.scoreInk, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
@@ -251,7 +364,7 @@ private fun ClBoardBody(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(5.dp))
-                                .background(Brush.horizontalGradient(listOf(CL_BANNER_START, CL_BANNER_END))),
+                                .background(Brush.horizontalGradient(listOf(spec.bannerTop, spec.bannerBottom))),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -266,7 +379,7 @@ private fun ClBoardBody(
                             }
                             Text(
                                 text = "GOAL!".take(phase.letters),
-                                color = Color.White,
+                                color = spec.bannerInk,
                                 fontSize = 21.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.sp,
@@ -298,11 +411,36 @@ private fun ClBoardBody(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(3.dp)
-                            .background(CL_CYAN)
+                            .background(spec.bannerLine)
                     )
                 }
             }
         }
+    }
+}
+
+/** The competition mark in the bug: the starball in Europe, a monogram plate in the domestic leagues. */
+@Composable
+private fun LeagueMark(style: LeagueBoardStyle, modifier: Modifier = Modifier) {
+    if (style == LeagueBoardStyle.Champions) {
+        StarballGlyph(modifier = modifier)
+        return
+    }
+    val plate = if (style == LeagueBoardStyle.Premier) Color.White else LL_CORAL
+    val ink = if (style == LeagueBoardStyle.Premier) PL_PURPLE else Color.White
+    val letters = if (style == LeagueBoardStyle.Premier) "PL" else "LL"
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(color = plate, radius = size.minDimension / 2f, center = Offset(size.width / 2f, size.height / 2f))
+        }
+        Text(
+            text = letters,
+            color = ink,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Black,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 
@@ -313,7 +451,12 @@ private fun StarballGlyph(modifier: Modifier = Modifier) {
         val centre = Offset(size.width / 2f, size.height / 2f)
         val radius = size.minDimension / 2f
         drawCircle(color = Color(0xFF0A0A3C), radius = radius, center = centre)
-        drawCircle(color = Color.White.copy(alpha = 0.85f), radius = radius, center = centre, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f))
+        drawCircle(
+            color = Color.White.copy(alpha = 0.85f),
+            radius = radius,
+            center = centre,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f)
+        )
         for (index in 0 until 6) {
             val angle = index * PI.toFloat() / 3f - PI.toFloat() / 2f
             val cx = centre.x + cos(angle) * radius * 0.58f
@@ -338,9 +481,9 @@ private fun starPath(cx: Float, cy: Float, outer: Float, inner: Float, points: I
     return path
 }
 
-/** The three-letter block: the club code in white on a blue plate that ends in a point, the way the bug draws it. */
+/** The three-letter block: the club code on a plate that ends in a point, the way the bug draws it. */
 @Composable
-private fun AbbrBlock(text: String, color: Color) {
+private fun AbbrBlock(text: String, plate: Color, ink: Color) {
     Box(
         modifier = Modifier
             .width(56.dp)
@@ -357,11 +500,11 @@ private fun AbbrBlock(text: String, color: Color) {
                 lineTo(0f, size.height)
                 close()
             }
-            drawPath(path, color)
+            drawPath(path, plate)
         }
         Text(
             text = text,
-            color = Color.White,
+            color = ink,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,

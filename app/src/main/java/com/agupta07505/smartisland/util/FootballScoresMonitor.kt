@@ -265,6 +265,7 @@ class FootballScoresMonitor(
             if (settings.notifyOutside && (!settings.notifyOnlyFavourite || next.teamId == settings.favouriteTeamId)) {
                 val score = FootballScore(
                     eventId = next.eventId,
+                    leagueId = next.league,
                     homeName = "",
                     awayName = "",
                     homeColor = next.clubColor,
@@ -367,6 +368,7 @@ class FootballScoresMonitor(
         val football = FootballScore(
             eventId = match.eventId,
             leagueName = match.leagueLabel,
+            leagueId = match.league,
             championsLeague = match.championsLeague,
             homeName = match.home.persian,
             awayName = match.away.persian,
@@ -518,8 +520,8 @@ class FootballScoresMonitor(
     }
 
     /** Shows one goal card for a chosen club and player; the demo page uses it for every animation style. */
-    fun postDemoGoal(clubId: String, playerLatin: String) {
-        val match = demoMatch(clubId) ?: return
+    fun postDemoGoal(clubId: String, playerLatin: String, league: String = "") {
+        val match = demoMatch(clubId, league) ?: return
         val star = playerLatin.takeIf { it.isNotBlank() } ?: DEMO_STARS[clubId].orEmpty()
         if (star.isBlank()) return
         fireDemoCard(match, demoCard(match, star, randomMinute(), FootballDataApi.Kind.Goal))
@@ -638,21 +640,27 @@ class FootballScoresMonitor(
     }
 
     /**
-     * A made-up but realistic Champions League night for one of the followed clubs, used by the demo buttons: the
-     * favourite is at home and the rival comes from another league, the way a European tie looks, so the card draws the
-     * Champions board and plays the competition's own goal animation.
+     * A made-up but realistic match for one of the followed clubs, used by the demo buttons. The favourite is at home
+     * and the rival comes from the same league for a domestic board, or from another league for a European night, so
+     * the card draws that competition's own board and plays its goal animation.
      */
-    private fun demoMatch(clubId: String): FootballDataApi.Match? {
+    private fun demoMatch(clubId: String, league: String = ""): FootballDataApi.Match? {
         val club = FootballDataApi.club(clubId) ?: FootballDataApi.club(FootballDataApi.DEFAULT_FAVOURITE) ?: return null
-        val rival = FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league != club.league }
-            ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id }
-            ?: return null
+        val board = league.ifBlank { club.league }
+        val rival = if (board == FootballDataApi.CHAMPIONS_LEAGUE) {
+            FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league != club.league }
+                ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id }
+        } else {
+            FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league == board }
+                ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id && it.league != club.league }
+                ?: FootballDataApi.CLUBS.firstOrNull { it.id != club.id }
+        } ?: return null
         val home = FootballDataApi.Side(club.id, club.latin, club.persian, club.abbr, 2, club.color, club.logo, true, true)
         val away = FootballDataApi.Side(rival.id, rival.latin, rival.persian, rival.abbr, 1, rival.color, rival.logo, false, true)
         return FootballDataApi.Match(
             eventId = "sample-diazland-${club.id}",
-            league = FootballDataApi.CHAMPIONS_LEAGUE,
-            leagueLabel = FootballDataApi.leagueLabel(FootballDataApi.CHAMPIONS_LEAGUE),
+            league = board,
+            leagueLabel = FootballDataApi.leagueLabel(board),
             home = home,
             away = away,
             minute = 67,
@@ -786,7 +794,7 @@ object FootballDemoTrigger {
     @Volatile
     private var handler: (() -> Unit)? = null
     @Volatile
-    private var goalHandler: ((String, String) -> Unit)? = null
+    private var goalHandler: ((String, String, String) -> Unit)? = null
     @Volatile
     private var eventHandler: ((String, String) -> Unit)? = null
     @Volatile
@@ -796,7 +804,7 @@ object FootballDemoTrigger {
         this.handler = handler
     }
 
-    fun installGoal(handler: ((String, String) -> Unit)?) {
+    fun installGoal(handler: ((String, String, String) -> Unit)?) {
         this.goalHandler = handler
     }
 
@@ -823,9 +831,9 @@ object FootballDemoTrigger {
     }
 
     /** Shows a goal card for [clubId] and [playerLatin] on the island; false when the island is not running. */
-    fun fireGoal(clubId: String, playerLatin: String): Boolean {
+    fun fireGoal(clubId: String, playerLatin: String, league: String = ""): Boolean {
         val current = goalHandler ?: return false
-        current(clubId, playerLatin)
+        current(clubId, playerLatin, league)
         return true
     }
 

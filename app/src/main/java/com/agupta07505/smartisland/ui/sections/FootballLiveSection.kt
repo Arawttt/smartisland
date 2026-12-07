@@ -143,8 +143,8 @@ fun FootballLiveSection(
             )
             ToggleRowItem(
                 searchKey = "np.football_champions_style",
-                title = "اسکوربورد چمپیونز لیگ",
-                subtitle = "بازی‌های لیگ قهرمانان با طرح و انیمیشن گل خودِ مسابقات نشان داده شوند",
+                title = "اسکوربورد لیگ‌ها",
+                subtitle = "بازی‌های لیگ قهرمانان، لیگ برتر انگلیس و لالیگا با طرح و انیمیشن گل خودِ مسابقات نشان داده شوند",
                 icon = Icons.Rounded.EmojiEvents,
                 checked = settings.footballChampionsStyle,
                 onCheckedChange = { scope.launch { repository.setFootballChampionsStyle(it) } }
@@ -209,7 +209,7 @@ fun FootballLiveSection(
                 Text("نمایش کارت نمونه روی جزیره")
             }
             Text(
-                text = "یا مستقیم یک لحظه را ببین: کارت گل با انیمیشنی که بالا انتخاب کردی، یا کارت زرد و تعویض.",
+                text = "یا مستقیم یک لحظه را ببین: کارت گل با طرح و انیمیشن لیگ تیم منتخبت، یک شب لیگ قهرمانان، یا کارت زرد و تعویض. عوض کردن تیم منتخب، لیگ نمونه را هم عوض می‌کند.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 16.sp
@@ -230,6 +230,23 @@ fun FootballLiveSection(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("گل نمونه", fontSize = 12.sp)
+                }
+                OutlinedButton(
+                    onClick = {
+                        val started = FootballDemoTrigger.fireGoal(
+                            settings.footballFavouriteTeam,
+                            "",
+                            com.agupta07505.smartisland.util.FootballDataApi.CHAMPIONS_LEAGUE
+                        )
+                        Toast.makeText(
+                            context,
+                            if (started) "گل نمونه با طرح چمپیونز لیگ آمد" else "اول جزیره را روشن کن، بعد دوباره بزن",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("گل چمپیونز لیگ", fontSize = 11.sp)
                 }
                 OutlinedButton(
                     onClick = {

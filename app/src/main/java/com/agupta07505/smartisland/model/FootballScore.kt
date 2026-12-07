@@ -20,6 +20,8 @@ import android.graphics.Bitmap
 data class FootballScore(
     val eventId: String = "",
     val leagueName: String = "",
+    /** The source's league slug ("eng.1", "esp.1", "uefa.champions"), so the card picks the right board. */
+    val leagueId: String = "",
     val homeName: String = "",
     val awayName: String = "",
     val homeAbbr: String = "",
