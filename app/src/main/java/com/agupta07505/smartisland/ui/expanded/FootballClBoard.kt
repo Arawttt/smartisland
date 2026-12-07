@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -40,8 +40,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.model.FootballScore
@@ -126,6 +128,20 @@ internal fun FootballClBoard(
     val elapsed = if (hasGoal) (now - goalAt).coerceAtLeast(0L) else CL_TOTAL_MS
     val phase = clPhase(elapsed, hasGoal)
 
+    // A broadcast bug reads left to right even in a Persian-only build, so the board pins its own direction.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        ClBoardBody(football, homeCrest, awayCrest, phase, modifier)
+    }
+}
+
+@Composable
+private fun ClBoardBody(
+    football: FootballScore,
+    homeCrest: Bitmap?,
+    awayCrest: Bitmap?,
+    phase: ClPhase,
+    modifier: Modifier
+) {
     val scoringHome = football.goalIsHome
     val clubColor = Color(football.scoringColor())
     val accent = if (phase.celebrating) clubColor else Color(football.homeColor)
